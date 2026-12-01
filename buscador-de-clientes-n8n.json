@@ -1,6 +1,17 @@
 {
-  "name": "Buscador de clientes · plantilla (@facundogimenez.ia)",
+  "name": "Buscador de clientes · plantilla v2 (@facundogimenez.ia)",
   "nodes": [
+    {
+      "parameters": {},
+      "id": "9321f925-24d9-42ce-8dd7-abbe3c734e24",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        400
+      ]
+    },
     {
       "parameters": {
         "rule": {
@@ -16,13 +27,168 @@
           ]
         }
       },
-      "id": "f501b59f-e77b-4f0e-9c88-771444a33552",
+      "id": "63c94134-a10d-4d71-bcbe-f0fbe1290350",
       "name": "Lunes y miércoles 08:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
-        300
+        -700,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "99b746fc-b0bf-4711-815e-c4dd6b8441bc",
+      "name": "Seguimiento diario 09:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -700,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "rubro_a_buscar",
+              "type": "string",
+              "value": "EDITÁ: qué negocios buscar (ej. consultorios odontológicos)"
+            },
+            {
+              "id": "c2",
+              "name": "zona",
+              "type": "string",
+              "value": "EDITÁ: barrio y ciudad (ej. Palermo, Buenos Aires, Argentina)"
+            },
+            {
+              "id": "c3",
+              "name": "cantidad_por_tanda",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "c4",
+              "name": "que_vendes",
+              "type": "string",
+              "value": "EDITÁ: qué vendés, en una frase"
+            },
+            {
+              "id": "c5",
+              "name": "cliente_ideal",
+              "type": "string",
+              "value": "EDITÁ: cómo es tu cliente ideal (tamaño, señales, qué le duele)"
+            },
+            {
+              "id": "c6",
+              "name": "firma",
+              "type": "string",
+              "value": "EDITÁ: Tu nombre\nTu empresa · tu web"
+            },
+            {
+              "id": "c7",
+              "name": "trato",
+              "type": "string",
+              "value": "español, tratando de vos (cambialo a 'de tú' o 'de usted' según tu país)"
+            },
+            {
+              "id": "c8",
+              "name": "dias_hasta_seguimiento",
+              "type": "number",
+              "value": 4
+            },
+            {
+              "id": "c9",
+              "name": "maximo_seguimientos",
+              "type": "number",
+              "value": 2
+            },
+            {
+              "id": "c10",
+              "name": "modo_envio",
+              "type": "string",
+              "value": "borrador"
+            },
+            {
+              "id": "c11",
+              "name": "score_minimo",
+              "type": "number",
+              "value": 60
+            },
+            {
+              "id": "c12",
+              "name": "excluir",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "c13",
+              "name": "linea_baja",
+              "type": "string",
+              "value": "Si no te interesa, respondé \"baja\" y no te escribo más."
+            },
+            {
+              "id": "c14",
+              "name": "modelo",
+              "type": "string",
+              "value": "claude-sonnet-5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4cdbb2aa-f9c1-4cef-b1e9-c49b52488544",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -420,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5f99551a-cbff-4373-960e-0b3d1d6a34dd",
+              "leftValue": "={{ $('Seguimiento diario 09:30').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "107c8a91-3655-40f4-94a6-32f8ed8a90ea",
+      "name": "¿Buscar o hacer seguimiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -180,
+        600
       ]
     },
     {
@@ -37,128 +203,179 @@
           "mode": "name",
           "value": "Leads"
         },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "Estado",
-              "lookupValue": "Nuevo"
-            }
-          ]
-        },
         "options": {}
       },
-      "id": "d4261db6-fbef-460b-a316-833483dadf42",
-      "name": "Leads nuevos (Sheet)",
+      "id": "13c0c7be-ebe3-4903-b661-5032211a30df",
+      "name": "Planilla actual",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        440,
-        300
-      ]
+        80,
+        400
+      ],
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "maxItems": 10
-      },
-      "id": "796c23d2-4bb8-4729-a06c-14381c80cf1c",
-      "name": "Máximo 10 por tanda",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        660,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "id": "b7ece05a-509b-49e4-bb10-0005f662777c",
-      "name": "Uno por uno",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        880,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "url": "={{ $json.Web }}",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?timeout=280&memory=1024",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ searchStringsArray: [$('Config').first().json.rubro_a_buscar], locationQuery: $('Config').first().json.zona, maxCrawledPlacesPerSearch: Math.min(($('Config').first().json.cantidad_por_tanda || 10) * 3, 60), language: 'es', skipClosedPlaces: true, scrapePlaceDetailPage: false, scrapeContacts: true, maxReviews: 0, maxImages: 0, maxQuestions: 0 }) }}",
         "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "6fc3b2a8-af82-44c3-921c-bad497971398",
+      "name": "Buscar en Google Maps (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        400
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Toma lo que devolvió Google Maps y deja una ficha limpia por negocio.\n// Quita: los que ya están en tu planilla, los cerrados, los repetidos,\n// las cadenas (misma web en varias sucursales) y las palabras que pongas en\n// \"excluir\" del Config. Se queda con los primeros N (cantidad por tanda).\nconst cfg = $('Config').first().json;\nconst cantidad = Number(cfg.cantidad_por_tanda) || 10;\n\n// Sin new URL(): el sandbox de n8n no siempre la expone.\nconst dominio = (url) => {\n  const m = String(url || '').match(/^https?:\\/\\/([^/?#]+)/i);\n  return m ? m[1].replace(/^www\\./i, '').toLowerCase() : '';\n};\nconst idMaps = (u) => {\n  const m = String(u || '').match(/query_place_id=([^&]+)/);\n  return m ? m[1] : String(u || '').trim();\n};\n\n// Redes sociales y directorios no cuentan como web propia.\nconst NO_ES_WEB = ['facebook.com', 'instagram.com', 'linktr.ee', 'wa.me', 'whatsapp.com', 'google.com',\n  'goo.gl', 'business.site', 'doctoralia', 'tiktok.com', 'linkedin.com', 'youtube.com', 'twitter.com',\n  'x.com', 'booksy', 'fresha', 'calendly.com', 'mercadolibre', 'tripadvisor', 'yelp'];\nconst webPropia = (url) => {\n  const d = dominio(url);\n  return d && !NO_ES_WEB.some((x) => d.includes(x)) ? String(url).trim() : '';\n};\n\nconst excluir = String(cfg.excluir || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);\n\n// Lo que ya está en la planilla, en cualquier estado.\nconst yaWeb = new Set();\nconst yaMaps = new Set();\nfor (const i of $('Planilla actual').all()) {\n  const f = i.json || {};\n  if (f.Web) yaWeb.add(dominio(f.Web));\n  if (f.Maps) yaMaps.add(idMaps(f.Maps));\n}\n\n// Primero los que tienen email, después los que tienen web: son los que se pueden contactar.\nconst prioridad = (p) => ((p.emails || []).length ? 0 : webPropia(p.website) ? 1 : 2);\nconst crudos = $input.all().map((i) => i.json).filter((p) => p && p.title)\n  .sort((a, b) => prioridad(a) - prioridad(b));\n\n// Cadenas: el mismo dominio aparece en más de un local del resultado.\nconst porDominio = {};\nfor (const p of crudos) {\n  const d = dominio(webPropia(p.website));\n  if (d) porDominio[d] = (porDominio[d] || 0) + 1;\n}\n\nconst vistos = new Set();\nconst salida = [];\nfor (const p of crudos) {\n  if (salida.length >= cantidad) break;\n  if (p.permanentlyClosed || p.temporarilyClosed) continue;\n  const web = webPropia(p.website);\n  const d = dominio(web);\n  const maps = String(p.url || '');\n  const id = idMaps(maps);\n  const nombre = String(p.title).trim();\n  if (yaMaps.has(id) || (d && yaWeb.has(d))) continue;\n  if (vistos.has(id) || (d && vistos.has(d))) continue;\n  if (d && porDominio[d] > 1) continue;\n  if (excluir.some((x) => nombre.toLowerCase().includes(x))) continue;\n  vistos.add(id); if (d) vistos.add(d);\n  const emails = (p.emails || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean);\n  salida.push({ json: {\n    nombre,\n    web,\n    email: emails[0] || '',\n    telefono: p.phone || p.phoneUnformatted || '',\n    direccion: p.address || '',\n    rating: p.totalScore ?? '',\n    resenas: p.reviewsCount ?? '',\n    categoria: p.categoryName || '',\n    maps,\n  } });\n}\nreturn salida;\n"
+      },
+      "id": "eb867dbd-ce0a-41df-97fc-67b021e35299",
+      "name": "Normalizar y quitar repetidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.web }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 3
+            }
+          },
           "response": {
             "response": {
               "neverError": true,
               "responseFormat": "text"
             }
-          },
-          "timeout": 15000
+          }
         }
       },
-      "id": "32022265-59b1-478c-8d8b-6ff39c20e1c5",
-      "name": "Leer la web del negocio",
+      "id": "eafd1b61-5080-4c48-8974-fbdda84545f7",
+      "name": "Leer la web",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
+        740,
         400
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const lead = $('Uno por uno').item.json;\nconst html = String($json.data || '');\nconst texto = html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 6000);\nreturn { json: { ...lead, texto_web: texto } };"
+        "jsCode": "// Lee los enlaces reales de la home y elige el que parece la página de\n// contacto. Si ya tenemos email o no hay web, no hace falta buscar nada.\nconst lead = $('Normalizar y quitar repetidos').item.json;\nconst html = typeof $json.data === 'string' ? $json.data.slice(0, 300000) : '';\nconst PISTAS = ['contacto', 'contact', 'contactanos', 'contactenos', 'aviso-legal', 'legal', 'nosotros', 'quienes-somos', 'about'];\n\nconst resolver = (href, base) => {\n  const h = String(href || '').trim();\n  if (/^https?:\\/\\//i.test(h)) return h;\n  if (h.startsWith('//')) return 'https:' + h;\n  const m = String(base || '').match(/^(https?:\\/\\/[^/?#]+)/i);\n  if (!m) return '';\n  if (h.startsWith('/')) return m[1] + h;\n  return m[1] + '/' + h.replace(/^\\.\\//, '');\n};\n\nlet urlContacto = '';\nif (html && lead.web && !lead.email) {\n  const enlaces = [...html.matchAll(/<a[^>]{0,500}href=[\"']([^\"']{1,300})[\"']/gi)].map((m) => m[1]);\n  const elegido = enlaces.find((h) => {\n    const b = h.toLowerCase();\n    return PISTAS.some((p) => b.includes(p)) && !/^(mailto:|tel:|#|javascript:)/.test(b);\n  });\n  if (elegido) urlContacto = resolver(elegido, lead.web);\n}\n\nreturn { json: { ...lead, htmlHome: html, urlContacto } };\n",
+        "mode": "runOnceForEachItem"
       },
-      "id": "42e22501-8eb5-4644-92cf-6845fdf4bd13",
-      "name": "Limpiar texto de la web",
+      "id": "660679d8-cd34-49f9-bfc9-a99c41dabf70",
+      "name": "Buscar página de contacto",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        960,
         400
       ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
+        "url": "={{ $json.urlContacto }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "maxRedirects": 3
             }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 900, messages: [{ role: 'user', content: 'Sos analista comercial. Mi servicio: ' + $('Config').first().json.servicio + '. Mi cliente ideal: ' + $('Config').first().json.cliente_ideal + '. Este es el negocio ' + $json.Nombre + ' y el texto de su web: ' + $json.texto_web + '. Respondé SOLO un JSON: {\"score\": 0-100, \"motivo\": \"una frase\", \"observacion\": \"un detalle concreto y verificable de su web que sirva para abrir la conversación\"}' }] }) }}",
-        "options": {}
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
       },
-      "id": "74400984-a6c0-4fc6-9798-5386c7eee873",
-      "name": "Calificar (Claude)",
+      "id": "d8567112-7504-4e47-ba59-412c96d46880",
+      "name": "Leer página de contacto",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1180,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta la ficha de Maps con el texto de la web y, si faltaba, saca el email\n// del HTML (home + página de contacto). Todo se recorta antes de pasar regex\n// para que una web enorme no cuelgue n8n.\nconst previo = $('Buscar página de contacto').item.json;\nconst htmlContacto = previo.urlContacto && typeof $json.data === 'string' ? $json.data.slice(0, 300000) : '';\nconst html = (previo.htmlHome || '') + '\\n' + htmlContacto;\n\nconst texto = html\n  .replace(/<script[^>]*>[\\s\\S]{0,50000}?<\\/script>/gi, ' ')\n  .replace(/<style[^>]*>[\\s\\S]{0,50000}?<\\/style>/gi, ' ')\n  .replace(/<[^>]{0,2000}>/g, ' ')\n  .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')\n  .replace(/\\s+/g, ' ').trim();\n\nconst dominioWeb = (String(previo.web).match(/^https?:\\/\\/([^/?#]+)/i) || [, ''])[1].replace(/^www\\./i, '').toLowerCase();\n\nlet email = previo.email;\nif (!email) {\n  const crudo = (html.replace(/&#64;|\\[at\\]|\\(at\\)/gi, '@').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi) || [])\n    .map((e) => e.toLowerCase().replace(/^mailto:/, ''))\n    .filter((e) => !/\\.(png|jpe?g|gif|svg|webp|css|js)$/.test(e))\n    .filter((e) => !/(example\\.|sentry|wixpress|godaddy|domain\\.com|tudominio|yourdomain|email\\.com$)/.test(e));\n  const unicos = [...new Set(crudo)];\n  // Preferimos uno del mismo dominio que la web; después, cualquiera.\n  email = unicos.find((e) => dominioWeb && e.endsWith('@' + dominioWeb))\n    || unicos.find((e) => dominioWeb && e.split('@')[1].endsWith(dominioWeb))\n    || unicos[0] || '';\n}\n\nconst { htmlHome, urlContacto, ...lead } = previo;\nreturn { json: { ...lead, email, texto_web: texto.slice(0, 6000), web_legible: texto.length > 300 } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "143b7227-00bc-47a3-b195-9730b0b9d86b",
+      "name": "Consolidar lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
         400
       ]
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const lead = $('Limpiar texto de la web').item.json;\nlet r = { score: 0, motivo: 'sin respuesta', observacion: '' };\ntry { r = JSON.parse(($json.content?.[0]?.text || '').match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\nreturn { json: { ...lead, ...r } };"
+        "jsCode": "// Una fila por negocio, con las columnas exactas de la pestaña Leads.\nconst l = $json;\nreturn { json: {\n  'Nombre': l.nombre,\n  'Web': l.web,\n  'Email': l.email,\n  'Teléfono': l.telefono,\n  'Dirección': l.direccion,\n  'Maps': l.maps,\n  'Rating': l.rating,\n  'Estado': l.email ? 'Nuevo' : 'Sin email',\n  'Score': '',\n  'Motivo': '',\n  'Thread ID': '',\n  'Fecha de envío': '',\n  'Seguimientos': '',\n  'Próximo seguimiento': '',\n  'Última acción': 'Encontrado en Google Maps el ' + new Date().toISOString().slice(0, 10),\n} };\n",
+        "mode": "runOnceForEachItem"
       },
-      "id": "6411ea59-c287-458a-8c19-e0831ac7db90",
-      "name": "Leer calificación",
+      "id": "115fffa4-6d0b-4e2c-808a-baec3db7af77",
+      "name": "Preparar fila nueva",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1760,
+        1620,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "6ffc3291-4e17-40db-bd57-5462aa64e649",
+      "name": "Guardar en la planilla",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
         400
       ]
     },
@@ -168,16 +385,18 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 2
           },
           "conditions": [
             {
-              "id": "79659deb-c949-4c85-bba8-74bdf6495e44",
-              "leftValue": "={{ $json.score }}",
-              "rightValue": 60,
+              "id": "81102ef6-4e05-46a4-bbdc-ae7dd7676ec3",
+              "leftValue": "={{ $('Consolidar lead').item.json.email }}",
+              "rightValue": "",
               "operator": {
-                "type": "number",
-                "operation": "gte"
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
               }
             }
           ],
@@ -185,13 +404,27 @@
         },
         "options": {}
       },
-      "id": "76c8963e-8f15-4c2e-adc4-6c1763b560c0",
-      "name": "¿Encaja? (score ≥ 60)",
+      "id": "e02dd94b-969a-4740-b17b-91b571d08788",
+      "name": "¿Tiene email?",
       "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Arma el pedido a Claude para decidir si este negocio encaja con tu cliente ideal.\nconst cfg = $('Config').first().json;\nconst l = $('Consolidar lead').item.json;\nconst prompt = [\n  'Sos analista comercial. Decidís si un negocio que todavía no nos conoce encaja como cliente.',\n  'Lo que vendo: ' + cfg.que_vendes,\n  'Mi cliente ideal: ' + cfg.cliente_ideal,\n  '',\n  'NEGOCIO',\n  'Nombre: ' + l.nombre,\n  'Categoría en Google Maps: ' + l.categoria,\n  'Dirección: ' + l.direccion,\n  'Rating: ' + l.rating + ' (' + l.resenas + ' reseñas)',\n  'Web: ' + (l.web || 'no tiene'),\n  'Texto de su web: ' + (l.web_legible ? l.texto_web : 'no se pudo leer'),\n  '',\n  'Reglas: usá solo lo que está arriba, no inventes tamaño ni facturación. La \"observacion\" tiene que ser un detalle concreto y verificable de su web (un servicio, una frase, algo que ofrecen); si no hay nada concreto, dejala vacía.',\n  'Respondé SOLO un JSON: {\"score\": 0-100, \"motivo\": \"una frase\", \"observacion\": \"...\"}',\n].join('\\n');\nreturn { json: { body: { model: cfg.modelo, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "7634c0e1-b9f5-4873-a1b2-ab5efb9b67e0",
+      "name": "Pedido de calificación",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1980,
-        400
+        2280,
+        300
       ]
     },
     {
@@ -211,48 +444,258 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 900, messages: [{ role: 'user', content: 'Escribí un primer correo en frío, corto (máximo 90 palabras), para ' + $json.Nombre + '. Usá esta observación real de su web: ' + $json.observacion + '. Lo firma: ' + $('Config').first().json.firma + '. Ofrecé: ' + $('Config').first().json.servicio + '. Tono cercano, sin plantilla, sin vender de más, una sola pregunta al final. Respondé SOLO un JSON: {\"asunto\": \"...\", \"cuerpo\": \"...\"}' }] }) }}",
-        "options": {}
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "e6dea59a-ebd9-429e-af70-333c0160f568",
-      "name": "Redactar correo (Claude)",
+      "id": "29731ba2-710f-4ddc-b653-4e1c741e90f4",
+      "name": "Calificar (Claude)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2220,
+        2500,
         300
       ]
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const lead = $('Leer calificación').item.json;\nlet c = { asunto: '', cuerpo: '' };\ntry { c = JSON.parse(($json.content?.[0]?.text || '').match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\nconst problemas = [];\nif (!c.asunto || !c.cuerpo) problemas.push('vacío');\nif (c.cuerpo.split(/\\s+/).length > 120) problemas.push('largo');\nif (/\\{\\{|\\[nombre\\]/i.test(c.cuerpo)) problemas.push('plantilla sin rellenar');\nreturn { json: { ...lead, ...c, ok: problemas.length === 0, problemas: problemas.join(', ') } };"
+        "jsCode": "// Lee la respuesta de Claude. Si no devuelve un JSON válido, el lead queda\n// con score 0 y el motivo escrito, en vez de romper la ejecución.\nconst lead = $('Consolidar lead').item.json;\nconst cfg = $('Config').first().json;\nconst crudo = (($json && $json.content) || []).filter((b) => b.type === 'text').map((b) => b.text).join('').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nlet r = null;\ntry { r = JSON.parse(crudo); } catch (e) {\n  const m = crudo.match(/\\{[\\s\\S]*\\}/);\n  try { r = m ? JSON.parse(m[0]) : null; } catch (e2) { r = null; }\n}\nif (!r) r = { score: 0, motivo: 'Claude no devolvió una calificación legible', observacion: '' };\nconst score = Math.max(0, Math.min(100, Number(r.score) || 0));\nreturn { json: { ...lead, score, motivo: String(r.motivo || ''), observacion: String(r.observacion || ''),\n  encaja: score >= (Number(cfg.score_minimo) || 60) } };\n",
+        "mode": "runOnceForEachItem"
       },
-      "id": "40734c0f-e5fa-43fe-84b3-86b3a141de5a",
+      "id": "564802a9-81b8-42d4-b833-8435ee9c7714",
+      "name": "Leer calificación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f5158b1-8d12-4875-833f-584e32dcddef",
+              "leftValue": "={{ $json.encaja }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "02ebf886-b819-4f0b-a38b-5191419945f5",
+      "name": "¿Encaja?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const l = $json;\nreturn { json: {\n  'Maps': l.maps,\n  'Estado': 'Descartado',\n  'Score': l.score,\n  'Motivo': l.motivo,\n  'Última acción': 'Calificado el ' + new Date().toISOString().slice(0, 10) + ': no encaja',\n} };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "c5689726-0429-49eb-a15d-3eaa653b1c26",
+      "name": "Fila descartado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3160,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Maps"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "734da2c3-b441-4373-aa74-4fc960b5aea7",
+      "name": "Marcar descartado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3380,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Arma el pedido del primer correo. Corto, con una observación real de su web.\nconst cfg = $('Config').first().json;\nconst l = $json;\nconst prompt = [\n  'Escribí un primer correo en frío para ' + l.nombre + '.',\n  'Lo que ofrezco: ' + cfg.que_vendes,\n  'Por qué creo que les sirve: ' + l.motivo,\n  'Observación real de su web (usala tal cual, no inventes otras): ' + (l.observacion || 'no hay; no inventes ninguna, hablá de su rubro'),\n  'Trato e idioma: ' + cfg.trato,\n  '',\n  'Reglas: máximo 90 palabras. Sin saludo genérico ni \"espero que estés bien\". Sin promesas, sin cifras inventadas, sin palabras de marketing. Una sola pregunta al final, fácil de contestar. No pongas firma ni despedida: las agrega el sistema. Asunto de 2 a 6 palabras, en minúscula, sin signos de exclamación.',\n  'Respondé SOLO un JSON: {\"asunto\": \"...\", \"cuerpo\": \"...\"}',\n].join('\\n');\nreturn { json: { body: { model: cfg.modelo, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "7c410682-6574-4168-b227-45594d5fdee3",
+      "name": "Pedido de correo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3160,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "e10ab991-2b56-43c6-962b-a26e8dfff314",
+      "name": "Redactar correo (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3380,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Control de calidad sin IA: lo que el prompt pide, acá se verifica. Si algo\n// falla, el borrador igual se crea pero el problema queda anotado en la planilla.\nconst lead = $('Leer calificación').item.json;\nconst cfg = $('Config').first().json;\nconst crudo = (($json && $json.content) || []).filter((b) => b.type === 'text').map((b) => b.text).join('').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nlet c = null;\ntry { c = JSON.parse(crudo); } catch (e) {\n  const m = crudo.match(/\\{[\\s\\S]*\\}/);\n  try { c = m ? JSON.parse(m[0]) : null; } catch (e2) { c = null; }\n}\nif (!c || !c.asunto || !c.cuerpo) throw new Error('Claude no devolvió un correo utilizable para ' + lead.nombre + ': ' + crudo.slice(0, 300));\nconst asunto = String(c.asunto).trim();\nconst cuerpo = String(c.cuerpo).trim();\nconst problemas = [];\nconst palabras = cuerpo.split(/\\s+/).filter(Boolean).length;\nif (palabras > 120) problemas.push('largo (' + palabras + ' palabras)');\nif (/\\{\\{|\\[nombre\\]|\\[empresa\\]|\\[tu nombre\\]/i.test(cuerpo)) problemas.push('plantilla sin rellenar');\nif (/!{1,}/.test(asunto)) problemas.push('asunto con exclamación');\nconst texto = cuerpo + '\\n\\n' + cfg.firma + (cfg.linea_baja ? '\\n\\n' + cfg.linea_baja : '');\nreturn { json: { ...lead, asunto, cuerpo: texto, palabras, problemas: problemas.join(', ') } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "70e085f5-c437-4fca-9c37-e91215eb42e5",
       "name": "Revisar correo",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2440,
-        300
+        3600,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "97238764-bbce-43f4-8d14-9d5f819d68e9",
+              "leftValue": "={{ $('Config').first().json.modo_envio === 'enviar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc519cea-fa6d-466a-bc00-468a1909bf01",
+      "name": "¿Modo enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5d742837-cfd7-4c7c-a7d0-e3526fcd58b8",
+      "name": "Enviar correo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4040,
+        80
       ]
     },
     {
       "parameters": {
         "resource": "draft",
         "subject": "={{ $json.asunto }}",
+        "emailType": "text",
         "message": "={{ $json.cuerpo }}",
         "options": {
-          "sendTo": "={{ $json.Email }}"
+          "sendTo": "={{ $json.email }}",
+          "appendAttribution": false
         }
       },
-      "id": "cff6f3d4-b837-4a63-9c2b-a24b0400b254",
-      "name": "Borrador en Gmail (no se envía)",
+      "id": "19f89bb5-dbe0-4883-b5a0-8f37f3663432",
+      "name": "Crear borrador en Gmail",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2660,
+        4040,
         300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Después de Gmail: guarda el hilo y el estado. Funciona igual si se creó un\n// borrador o si se envió (Gmail devuelve el threadId en lugares distintos).\nconst cfg = $('Config').first().json;\nconst l = $('Revisar correo').item.json;\nconst threadId = $json.threadId || ($json.message && $json.message.threadId) || '';\nconst enviado = cfg.modo_envio === 'enviar';\nconst hoy = new Date();\nconst iso = (d) => d.toISOString().slice(0, 10);\nconst proximo = new Date(hoy.getTime() + (Number(cfg.dias_hasta_seguimiento) || 4) * 86400000);\nreturn { json: {\n  'Maps': l.maps,\n  'Estado': enviado ? 'Enviado' : 'Borrador listo',\n  'Score': l.score,\n  'Motivo': l.motivo,\n  'Thread ID': threadId,\n  'Fecha de envío': enviado ? iso(hoy) : '',\n  'Seguimientos': 0,\n  'Próximo seguimiento': enviado ? iso(proximo) : '',\n  'Última acción': (enviado ? 'Correo enviado el ' : 'Borrador creado el ') + iso(hoy) + (l.problemas ? '. Revisar: ' + l.problemas : ''),\n} };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "7024aac8-2f26-439a-ac01-1217099842f6",
+      "name": "Fila con el envío",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4260,
+        200
       ]
     },
     {
@@ -269,32 +712,26 @@
           "value": "Leads"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Nombre": "={{ $('Revisar correo').item.json.Nombre }}",
-            "Estado": "Borrador listo",
-            "Score": "={{ $('Revisar correo').item.json.score }}",
-            "Motivo": "={{ $('Revisar correo').item.json.motivo }}"
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [
-            "Nombre"
+            "Maps"
           ],
           "schema": []
         },
         "options": {}
       },
-      "id": "9ea4879d-279b-441a-9a46-b66ae1a561bd",
-      "name": "Marcar 'Borrador listo'",
+      "id": "6288a99f-d289-4f2c-8b09-c4dd2723fa36",
+      "name": "Actualizar la planilla",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2880,
-        300
+        4480,
+        200
       ]
     },
     {
       "parameters": {
-        "operation": "update",
         "documentId": {
           "__rl": true,
           "mode": "url",
@@ -305,99 +742,445 @@
           "mode": "name",
           "value": "Leads"
         },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Nombre": "={{ $json.Nombre }}",
-            "Estado": "Descartado",
-            "Score": "={{ $json.score }}",
-            "Motivo": "={{ $json.motivo }}"
-          },
-          "matchingColumns": [
-            "Nombre"
-          ],
-          "schema": []
-        },
         "options": {}
       },
-      "id": "9e56ddc0-f2f0-4617-aab4-39d65cd801b1",
-      "name": "Marcar 'Descartado'",
+      "id": "a2d42083-785e-48e1-9afa-a245d7d077fb",
+      "name": "Leer planilla (seguimiento)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2220,
-        560
+        80,
+        1500
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Elige qué filas hay que mirar hoy en Gmail:\n// - 'Borrador listo': para ver si ya mandaste el borrador.\n// - 'Enviado' / 'En seguimiento' con Próximo seguimiento hoy o antes.\nconst hoy = new Date().toISOString().slice(0, 10);\nconst fecha = (v) => {\n  const s = String(v || '').trim();\n  const iso = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (iso) return iso[0];\n  const dmy = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (dmy) return dmy[3] + '-' + dmy[2].padStart(2, '0') + '-' + dmy[1].padStart(2, '0');\n  return '';\n};\nreturn $input.all()\n  .map((i) => i.json)\n  .filter((f) => f && String(f['Thread ID'] || '').trim())\n  .filter((f) => {\n    const e = String(f.Estado || '').trim();\n    if (e === 'Borrador listo') return true;\n    if (e === 'Enviado' || e === 'En seguimiento') {\n      const p = fecha(f['Próximo seguimiento']);\n      return !p || p <= hoy;\n    }\n    return false;\n  })\n  .map((f) => ({ json: f }));\n"
+      },
+      "id": "2ae828ef-0605-4db9-8b5c-25030c71a3c4",
+      "name": "Elegir filas para revisar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        1500
       ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
+        "url": "={{ 'https://gmail.googleapis.com/gmail/v1/users/me/threads/' + $json['Thread ID'] + '?format=full' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "248ce11f-6d23-4d6d-8eb4-8bff1085c4ef",
+      "name": "Leer el hilo en Gmail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mira el hilo de Gmail de cada fila y decide qué hacer.\n// Mensaje con etiqueta SENT = lo mandaste vos. Sin SENT ni DRAFT = respondió el prospecto.\nconst cfg = $('Config').first().json;\nconst N = Number(cfg.dias_hasta_seguimiento) || 4;\nconst MAX = Number(cfg.maximo_seguimientos) || 2;\nconst iso = (d) => new Date(d).toISOString().slice(0, 10);\nconst hoy = iso(Date.now());\nconst sumar = (d, dias) => iso(new Date(d).getTime() + dias * 86400000);\n\nconst b64 = (s) => Buffer.from(String(s || '').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');\nconst textoPlano = (p) => {\n  if (!p) return '';\n  if (p.mimeType === 'text/plain' && p.body && p.body.data) return b64(p.body.data);\n  for (const q of (p.parts || [])) { const r = textoPlano(q); if (r) return r; }\n  if (p.mimeType === 'text/html' && p.body && p.body.data) return b64(p.body.data).replace(/<br\\s*\\/?>/gi, '\\n').replace(/<[^>]+>/g, ' ');\n  return '';\n};\nconst cabecera = (m, n) => ((m.payload && m.payload.headers) || []).find((h) => h.name.toLowerCase() === n)?.value || '';\nconst limpiar = (t) => String(t).replace(/\\r/g, '')\n  .split(/\\n(?:El .{5,160} escribi[oó]:|On .{5,160} wrote:)/)[0]\n  .split('\\n').filter((l) => !l.startsWith('>')).join('\\n').trim();\n\nconst salida = [];\n$input.all().forEach((it, i) => {\n  const fila = $('Elegir filas para revisar').itemMatching(i).json;\n  const msgs = (it.json && it.json.messages) || [];\n  const tiene = (m, l) => (m.labelIds || []).includes(l);\n  const borradores = msgs.filter((m) => tiene(m, 'DRAFT'));\n  const enviados = msgs.filter((m) => tiene(m, 'SENT') && !tiene(m, 'DRAFT'));\n  const respuestas = msgs.filter((m) => !tiene(m, 'SENT') && !tiene(m, 'DRAFT'));\n  const base = { Maps: fila.Maps };\n\n  if (!msgs.length) {\n    salida.push({ json: { accion: 'actualizar', fila: { ...base, 'Última acción': hoy + ': no encontré el hilo en Gmail (¿lo borraste?)' } } });\n    return;\n  }\n  if (respuestas.length) {\n    salida.push({ json: { accion: 'actualizar', fila: { ...base, Estado: 'Respondió', 'Próximo seguimiento': '',\n      'Última acción': 'Respondió el ' + iso(Number(respuestas[respuestas.length - 1].internalDate)) + '. Seguí vos la conversación.' } } });\n    return;\n  }\n  const estado = String(fila.Estado || '').trim();\n  if (estado === 'Borrador listo') {\n    if (!enviados.length) return; // todavía no lo mandaste: no se toca\n    const fEnvio = iso(Number(enviados[0].internalDate));\n    salida.push({ json: { accion: 'actualizar', fila: { ...base, Estado: 'Enviado', 'Fecha de envío': fEnvio, Seguimientos: 0,\n      'Próximo seguimiento': sumar(fEnvio, N), 'Última acción': 'Detecté tu envío del ' + fEnvio } } });\n    return;\n  }\n  // Enviado / En seguimiento y le toca hoy.\n  if (borradores.length) return; // ya hay un seguimiento esperando que lo mandes\n  const hechos = Math.max(enviados.length - 1, 0);\n  if (hechos >= MAX) {\n    salida.push({ json: { accion: 'actualizar', fila: { ...base, Estado: 'Cerrado sin respuesta', Seguimientos: hechos, 'Próximo seguimiento': '',\n      'Última acción': hoy + ': ' + hechos + ' seguimientos sin respuesta. Se cierra.' } } });\n    return;\n  }\n  const ultimo = enviados[enviados.length - 1] || msgs[msgs.length - 1];\n  const asuntoOriginal = cabecera(enviados[0] || msgs[0], 'subject').replace(/^(re|fwd?):\\s*/i, '');\n  salida.push({ json: {\n    accion: 'seguimiento',\n    numero: hechos + 1,\n    esUltimo: hechos + 1 >= MAX,\n    threadId: it.json.id,\n    ultimoMensajeId: ultimo.id,\n    para: fila.Email || cabecera(enviados[0] || msgs[0], 'to'),\n    asunto: 'Re: ' + asuntoOriginal,\n    nombre: fila.Nombre,\n    maps: fila.Maps,\n    historial: enviados.map((m, k) => 'Correo ' + (k + 1) + ':\\n' + limpiar(textoPlano(m.payload))).join('\\n\\n').slice(0, 4000),\n  } });\n});\nreturn salida;\n"
+      },
+      "id": "8146b6a3-4b3b-4ba2-8ef2-2a5ec7db20d6",
+      "name": "Decidir qué hacer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "id": "c1",
-              "name": "servicio",
-              "type": "string",
-              "value": "EDITÁ: qué vendés, en una frase"
-            },
+              "id": "efc7799b-c6c0-41cd-922c-ed31d71c841b",
+              "leftValue": "={{ $json.accion === 'seguimiento' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "36685723-e077-46d3-8602-13b846c36548",
+      "name": "¿Toca seguimiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return { json: $json.fila };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "245a460d-626a-4eb8-8e82-5d3f8257522d",
+      "name": "Solo actualizar estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        1700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// El seguimiento es continuación del mismo hilo: no se presenta de nuevo.\nconst cfg = $('Config').first().json;\nconst l = $json;\nconst prompt = [\n  'Escribí el seguimiento número ' + l.numero + ' a ' + l.nombre + ', que no respondió.',\n  'Va en el mismo hilo, como continuación. Esto es lo que ya le mandé:',\n  l.historial,\n  '',\n  'Lo que ofrezco: ' + cfg.que_vendes,\n  'Trato e idioma: ' + cfg.trato,\n  l.esUltimo\n    ? 'Es el último: máximo 50 palabras, cerrá con respeto y dejá la puerta abierta, sin culpa ni presión.'\n    : 'Máximo 70 palabras. Sumá algo nuevo y útil (no repitas el primer correo), y terminá con una pregunta corta.',\n  'Prohibido: \"te escribo de nuevo\", \"por si no lo viste\", \"solo quería saber si viste mi correo\". Sin cifras ni estadísticas inventadas. Sin firma ni despedida (las agrega el sistema).',\n  'Respondé SOLO un JSON: {\"cuerpo\": \"...\"}',\n].join('\\n');\nreturn { json: { body: { model: cfg.modelo, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] } } };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "2164060e-20f7-4330-921f-92f44253c2f8",
+      "name": "Pedido de seguimiento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
             {
-              "id": "c2",
-              "name": "cliente_ideal",
-              "type": "string",
-              "value": "EDITÁ: rubro, tamaño y zona de tu cliente ideal"
-            },
-            {
-              "id": "c3",
-              "name": "firma",
-              "type": "string",
-              "value": "EDITÁ: tu nombre y tu empresa"
+              "name": "anthropic-version",
+              "value": "2023-06-01"
             }
           ]
         },
-        "options": {}
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "468253e6-8bcd-469b-987d-e9e3c049ca7a",
-      "name": "Config",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "1574c667-e0f6-4f68-8a30-88df10c248d5",
+      "name": "Redactar seguimiento (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        220,
-        300
+        1400,
+        1400
       ]
     },
     {
       "parameters": {
-        "width": 900,
-        "height": 330,
-        "content": "## Buscador de clientes · plantilla de @facundogimenez.ia\n\nLunes y miércoles toma hasta 10 leads de tu Google Sheet, lee la web de cada uno, decide si encaja con tu cliente ideal y, si encaja, te deja un **borrador** en Gmail con algo concreto de ese negocio. **No envía nada:** cada correo lo leés y lo mandás vos.\n\n**Para usarlo:**\n1. Sheet con la pestaña `Leads` y columnas: Nombre · Web · Email · Estado · Score · Motivo. Los leads nuevos van con Estado = Nuevo.\n2. Credenciales: Google Sheets, Gmail y una *Header Auth* para Claude (nombre `x-api-key`, valor tu API key de Anthropic).\n3. Pegá la URL del Sheet en los tres nodos de Sheets y completá el nodo **Config**.\n4. Probalo a mano con 2-3 leads antes de activarlo."
+        "jsCode": "const l = $('Decidir qué hacer').item.json;\nconst cfg = $('Config').first().json;\nconst crudo = (($json && $json.content) || []).filter((b) => b.type === 'text').map((b) => b.text).join('').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nlet r = null;\ntry { r = JSON.parse(crudo); } catch (e) {\n  const m = crudo.match(/\\{[\\s\\S]*\\}/);\n  try { r = m ? JSON.parse(m[0]) : null; } catch (e2) { r = null; }\n}\nif (!r || !r.cuerpo) throw new Error('Claude no devolvió un seguimiento utilizable para ' + l.nombre + ': ' + crudo.slice(0, 300));\nconst cuerpo = String(r.cuerpo).trim() + '\\n\\n' + cfg.firma + (cfg.linea_baja ? '\\n\\n' + cfg.linea_baja : '');\nreturn { json: { ...l, cuerpo } };\n",
+        "mode": "runOnceForEachItem"
       },
-      "id": "714f1c77-0d96-47aa-9c67-3f89c538dd64",
+      "id": "9b7c9ec0-cd5a-40e7-95d1-5d3fc6bf1698",
+      "name": "Revisar seguimiento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a9ad1cd9-d1bb-4e8d-9ec3-14fc3dc32ec6",
+              "leftValue": "={{ $('Config').first().json.modo_envio === 'enviar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "26e335b3-87f7-4508-b178-5e8b5f2946f1",
+      "name": "¿Modo enviar? (seguimiento)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $json.ultimoMensajeId }}",
+        "emailType": "text",
+        "message": "={{ $json.cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e8add123-d18e-4f14-9c1a-767c412fc634",
+      "name": "Responder en el hilo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2060,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.cuerpo }}",
+        "options": {
+          "sendTo": "={{ $json.para }}",
+          "threadId": "={{ $json.threadId }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "c48b7cd1-99cd-46e4-97b1-c52fa4b6dd7e",
+      "name": "Borrador en el mismo hilo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2060,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst l = $('Revisar seguimiento').item.json;\nconst enviado = cfg.modo_envio === 'enviar';\nconst iso = (d) => new Date(d).toISOString().slice(0, 10);\nconst hoy = iso(Date.now());\nconst N = Number(cfg.dias_hasta_seguimiento) || 4;\nreturn { json: {\n  'Maps': l.maps,\n  'Estado': 'En seguimiento',\n  'Seguimientos': enviado ? l.numero : l.numero - 1,\n  'Próximo seguimiento': iso(Date.now() + N * 86400000),\n  'Última acción': (enviado ? 'Seguimiento ' + l.numero + ' enviado el ' : 'Borrador del seguimiento ' + l.numero + ' creado el ') + hoy,\n} };\n",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "06301819-671f-4d39-9cde-b686a56e9173",
+      "name": "Fila del seguimiento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Maps"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "129bc421-8e51-4123-8d08-dddbc8529bcd",
+      "name": "Actualizar planilla (seguimiento)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2500,
+        1550
+      ]
+    },
+    {
+      "parameters": {
+        "width": 1000,
+        "height": 560,
+        "content": "## Buscador de clientes · plantilla v2 de @facundogimenez.ia\n\nBusca negocios en Google Maps, se queda con los que encajan con tu cliente ideal y te deja un **borrador** en Gmail con algo concreto de cada uno. Después vigila si respondieron y prepara los seguimientos en el mismo hilo.\n\n**Para usarlo (15 minutos):**\n1. Creá un Google Sheet con una pestaña `Leads` y esta primera fila:\n`Nombre · Web · Email · Teléfono · Dirección · Maps · Rating · Estado · Score · Motivo · Thread ID · Fecha de envío · Seguimientos · Próximo seguimiento · Última acción`\n2. Credenciales: Google Sheets, Gmail, y dos *Header Auth*: **Claude** (nombre `x-api-key`, valor tu API key de Anthropic) y **Apify** (nombre `Authorization`, valor `Bearer ` + tu token de Apify).\n3. Pegá la URL del Sheet en los 5 nodos de Sheets y completá el nodo **Config**.\n4. Probalo a mano con `cantidad_por_tanda` = 3 y leé lo que dejó en Gmail antes de activarlo."
+      },
+      "id": "a62d3e3c-29d4-467a-b212-bf8cd995683e",
       "name": "Leeme",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        200,
+        -760,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 440,
+        "content": "### 1 · Config (lo único que editás)\n- **rubro_a_buscar** y **zona**: lo que escribirías en Google Maps.\n- **cantidad_por_tanda**: cuántos negocios nuevos por vuelta (10).\n- **que_vendes**, **cliente_ideal**, **firma**, **trato**.\n- **modo_envio**: `borrador` (recomendado) o `enviar`.\n- **dias_hasta_seguimiento** (4) y **maximo_seguimientos** (2).\n- **score_minimo**: debajo de esto se descarta (60).\n- **excluir**: palabras separadas por coma para saltear nombres (ej. cadenas).",
+        "color": 4
+      },
+      "id": "51e0dbd5-4c4b-456a-9ef6-419872c07401",
+      "name": "Nota Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "width": 1580,
+        "height": 220,
+        "content": "### 2 · Buscar y completar datos\nApify busca en Google Maps (cuesta centavos por tanda). Se quitan los que ya están en tu planilla, los cerrados, las cadenas y los repetidos. Si Maps no trae email, se lee la web y la página de contacto para encontrarlo.",
+        "color": 5
+      },
+      "id": "4ffc8985-f591-4696-bd8f-380e9e361868",
+      "name": "Nota buscar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "width": 640,
+        "height": 200,
+        "content": "### 3 · Todo queda en la planilla\nCada negocio entra como **Nuevo** (tiene email) o **Sin email** (para llamar o escribir por WhatsApp). Solo los que tienen email siguen al paso de Claude.",
+        "color": 5
+      },
+      "id": "1412e1e2-206d-433c-9c11-c3cb7b2ab88d",
+      "name": "Nota guardar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "width": 1580,
+        "height": 200,
+        "content": "### 4 · Calificar y escribir con Claude\nClaude puntúa de 0 a 100 contra tu cliente ideal. Debajo del mínimo queda **Descartado** con el motivo. Si encaja, escribe un correo corto con una observación real de su web. Un control sin IA revisa largo y huecos de plantilla.",
+        "color": 6
+      },
+      "id": "c45a7ebc-2ba8-4e86-93be-f0170dffa7fc",
+      "name": "Nota claude",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2260,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "width": 700,
+        "height": 200,
+        "content": "### 5 · Gmail\nEn modo `borrador` el correo queda en Borradores y **no sale nada** hasta que lo mandes vos. La planilla guarda el hilo (Thread ID) para los seguimientos.",
+        "color": 6
+      },
+      "id": "c4042e5f-29cf-41b4-a73b-5181ae75027c",
+      "name": "Nota gmail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4000,
         -160
       ]
     },
     {
       "parameters": {
-        "color": 3,
-        "width": 560,
-        "height": 200,
-        "content": "### Antes de mandar\nLeé cada borrador. Si la observación de la web es floja o inventada, corregila o descartá el lead. Respetá la normativa de tu país sobre correos comerciales (en España, B2B a direcciones genéricas de empresa) y sumá siempre una forma de darse de baja."
+        "width": 1560,
+        "height": 260,
+        "content": "## B · Seguimiento (todos los días 09:30)\n- **Borrador listo**: si ya lo mandaste desde Gmail, pasa a **Enviado** con la fecha y el próximo seguimiento.\n- **Enviado / En seguimiento** que vence hoy: si contestó, **Respondió** y no se toca más. Si no, Claude escribe el seguimiento como continuación del **mismo hilo** (borrador o envío, según el modo).\n- Al llegar al máximo de seguimientos sin respuesta: **Cerrado sin respuesta**.",
+        "color": 4
       },
-      "id": "315b242b-afda-460f-841b-994b15bbfa6a",
+      "id": "57f05ffb-2b72-409a-8c3c-9309bb1e76b3",
+      "name": "Nota seguimiento",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        1080
+      ]
+    },
+    {
+      "parameters": {
+        "width": 700,
+        "height": 260,
+        "content": "### Antes de mandar (leelo)\n- Leé cada borrador. Si la observación es floja o inventada, corregila o descartá el lead.\n- Solo empresas (B2B), a direcciones de contacto públicas. Siempre con forma de darse de baja: si alguien dice \"baja\", cambiá su Estado a **No contactar**.\n- Pocos por día (10-20) y desde tu dominio, no desde una cuenta nueva: cuidás la entrega y tu reputación.\n- Revisá la normativa de tu país sobre correos comerciales.",
+        "color": 3
+      },
+      "id": "e3db9746-a73c-4805-b1b2-1542b43606d8",
       "name": "Ojo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1980,
-        760
+        2300,
+        1760
       ]
     }
   ],
   "connections": {
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Lunes y miércoles 08:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seguimiento diario 09:30": {
       "main": [
         [
           {
@@ -412,59 +1195,142 @@
       "main": [
         [
           {
-            "node": "Leads nuevos (Sheet)",
+            "node": "¿Buscar o hacer seguimiento?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Leads nuevos (Sheet)": {
+    "¿Buscar o hacer seguimiento?": {
       "main": [
         [
           {
-            "node": "Máximo 10 por tanda",
+            "node": "Leer planilla (seguimiento)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Planilla actual",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Máximo 10 por tanda": {
+    "Planilla actual": {
       "main": [
         [
           {
-            "node": "Uno por uno",
+            "node": "Buscar en Google Maps (Apify)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Uno por uno": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Leer la web del negocio",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Leer la web del negocio": {
+    "Buscar en Google Maps (Apify)": {
       "main": [
         [
           {
-            "node": "Limpiar texto de la web",
+            "node": "Normalizar y quitar repetidos",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Limpiar texto de la web": {
+    "Normalizar y quitar repetidos": {
+      "main": [
+        [
+          {
+            "node": "Leer la web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer la web": {
+      "main": [
+        [
+          {
+            "node": "Buscar página de contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar página de contacto": {
+      "main": [
+        [
+          {
+            "node": "Leer página de contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer página de contacto": {
+      "main": [
+        [
+          {
+            "node": "Consolidar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar lead": {
+      "main": [
+        [
+          {
+            "node": "Preparar fila nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar fila nueva": {
+      "main": [
+        [
+          {
+            "node": "Guardar en la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en la planilla": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene email?": {
+      "main": [
+        [
+          {
+            "node": "Pedido de calificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido de calificación": {
       "main": [
         [
           {
@@ -490,25 +1356,47 @@
       "main": [
         [
           {
-            "node": "¿Encaja? (score ≥ 60)",
+            "node": "¿Encaja?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "¿Encaja? (score ≥ 60)": {
+    "¿Encaja?": {
       "main": [
         [
           {
-            "node": "Redactar correo (Claude)",
+            "node": "Pedido de correo",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Marcar 'Descartado'",
+            "node": "Fila descartado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila descartado": {
+      "main": [
+        [
+          {
+            "node": "Marcar descartado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido de correo": {
+      "main": [
+        [
+          {
+            "node": "Redactar correo (Claude)",
             "type": "main",
             "index": 0
           }
@@ -530,40 +1418,215 @@
       "main": [
         [
           {
-            "node": "Borrador en Gmail (no se envía)",
+            "node": "¿Modo enviar?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Borrador en Gmail (no se envía)": {
+    "¿Modo enviar?": {
       "main": [
         [
           {
-            "node": "Marcar 'Borrador listo'",
+            "node": "Enviar correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear borrador en Gmail",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Marcar 'Borrador listo'": {
+    "Enviar correo": {
       "main": [
         [
           {
-            "node": "Uno por uno",
+            "node": "Fila con el envío",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Marcar 'Descartado'": {
+    "Crear borrador en Gmail": {
       "main": [
         [
           {
-            "node": "Uno por uno",
+            "node": "Fila con el envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila con el envío": {
+      "main": [
+        [
+          {
+            "node": "Actualizar la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer planilla (seguimiento)": {
+      "main": [
+        [
+          {
+            "node": "Elegir filas para revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir filas para revisar": {
+      "main": [
+        [
+          {
+            "node": "Leer el hilo en Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer el hilo en Gmail": {
+      "main": [
+        [
+          {
+            "node": "Decidir qué hacer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir qué hacer": {
+      "main": [
+        [
+          {
+            "node": "¿Toca seguimiento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Toca seguimiento?": {
+      "main": [
+        [
+          {
+            "node": "Pedido de seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Solo actualizar estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo actualizar estado": {
+      "main": [
+        [
+          {
+            "node": "Actualizar planilla (seguimiento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido de seguimiento": {
+      "main": [
+        [
+          {
+            "node": "Redactar seguimiento (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar seguimiento (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Revisar seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar seguimiento": {
+      "main": [
+        [
+          {
+            "node": "¿Modo enviar? (seguimiento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Modo enviar? (seguimiento)": {
+      "main": [
+        [
+          {
+            "node": "Responder en el hilo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Borrador en el mismo hilo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder en el hilo": {
+      "main": [
+        [
+          {
+            "node": "Fila del seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrador en el mismo hilo": {
+      "main": [
+        [
+          {
+            "node": "Fila del seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila del seguimiento": {
+      "main": [
+        [
+          {
+            "node": "Actualizar planilla (seguimiento)",
             "type": "main",
             "index": 0
           }
