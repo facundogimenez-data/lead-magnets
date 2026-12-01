@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de facturas</title>
+<style>
+:root{
+  --accent:#5ee0c4; --accent-d:#1fa58a; --accent-bg:#e9fbf6;
+  --ink:#16202a; --muted:#64707d; --line:#e4e8ec; --bg:#f6f8f9; --card:#fff;
+  --amber:#fff1cc; --amber-b:#f0b429; --red:#d6455d; --gasto:#f28b6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+h1 span{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--accent);margin-right:10px;vertical-align:middle}
+.sub{color:var(--muted);margin:0}
+.privacy{display:flex;gap:10px;align-items:center;background:var(--accent-bg);border:1px solid #bdf1e4;color:#0d5c4c;padding:10px 14px;border-radius:10px;margin:18px 0 22px;font-size:14px}
+.privacy svg{flex:none}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.ctl{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+select,button,input{font:inherit}
+select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:#c7cfd6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06372d;font-weight:600}
+.btn.primary:hover{background:#4fd5b8}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red)}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.zone{background:var(--card);border:2px dashed #cfd8de;border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;transition:.15s}
+.zone:hover,.zone.over{border-color:var(--accent);background:var(--accent-bg)}
+.zone h3{margin:6px 0 4px;font-size:17px}
+.zone p{margin:0;color:var(--muted);font-size:14px}
+.zone .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px}
+.zone.ing .tag{background:var(--accent-bg);color:#0d6e5b}
+.zone.gas .tag{background:#fdece6;color:#a44a2e}
+.zone .count{margin-top:10px;font-size:13px;color:var(--ink)}
+#status{margin:12px 0 0;font-size:13px;color:var(--muted);min-height:18px}
+#status .err{color:var(--red)}
+section{margin-top:30px}
+section > h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section > h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.kpi.g::before{background:var(--gasto)}
+.kpi.n::before{background:#8b9aa8}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.kpi .v.neg{color:var(--red)}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{font-size:15px;margin:0 0 10px}
+.chartbox{position:relative;height:280px}
+table.mini{width:100%;border-collapse:collapse;font-size:14px}
+table.mini th,table.mini td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+table.mini th:first-child,table.mini td:first-child{text-align:left}
+table.mini th{font-size:12px;color:var(--muted);font-weight:600}
+table.mini tr.tot td{font-weight:700;border-bottom:none}
+.pos{color:var(--red)} .negv{color:var(--accent-d)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar .t{display:flex;justify-content:space-between;font-size:13.5px;gap:10px}
+.bar .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:7px;background:#eef1f3;border-radius:4px;margin-top:3px}
+.bar .fill{height:7px;border-radius:4px;background:var(--accent)}
+.bar.g .fill{background:var(--gasto)}
+.review-msg{font-size:13px;background:var(--amber);border:1px solid #f5d27a;padding:7px 12px;border-radius:8px;display:inline-block}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto}
+table.ed{border-collapse:collapse;width:100%;min-width:1340px;font-size:13.5px}
+table.ed th{position:sticky;top:0;background:#fafbfc;font-size:12px;color:var(--muted);text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ed td{padding:4px 4px;border-bottom:1px solid #f0f2f4;vertical-align:top}
+table.ed input,table.ed select{width:100%;border:1px solid transparent;border-radius:6px;padding:5px 6px;background:transparent;font-size:13.5px;color:var(--ink)}
+table.ed input:hover,table.ed select:hover{border-color:var(--line)}
+table.ed input:focus,table.ed select:focus{outline:none;border-color:var(--accent);background:#fff}
+table.ed input.num{text-align:right}
+table.ed .low{background:var(--amber);border-color:#f5d27a}
+table.ed .file{font-size:11px;color:var(--muted);padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+table.ed .chk{font-size:11px;color:#a86a00;padding:0 6px;white-space:nowrap}
+table.ed .del{border:none;background:none;color:#9aa5ae;cursor:pointer;font-size:16px;padding:4px 8px}
+table.ed .del:hover{color:var(--red)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin:8px 0 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--muted)}
+.print-only{display:none}
+@media (max-width:820px){
+  .zones,.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi .v{font-size:21px}
+}
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .print-only{display:block}
+  .wrap{padding:0;max-width:none}
+  .card,.kpi{break-inside:avoid}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .grid2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #dashSub{display:none}
+  table.mini{font-size:12px}
+  .chartbox{height:240px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1><span></span>Tablero de facturas</h1>
+    <p class="sub">Arrastrá tus facturas en PDF y mirá cómo viene tu negocio.</p>
+  </div>
+  <div class="controls no-print">
+    <label class="ctl">País
+      <select id="country">
+        <option value="ES">España</option>
+        <option value="AR">Argentina</option>
+      </select>
+    </label>
+    <label class="ctl">Período
+      <select id="yearSel"><option value="all">Todo</option></select>
+    </label>
+  </div>
+</header>
+
+<div class="privacy">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <div><strong>Tus facturas no salen de tu computadora: todo se procesa en este navegador.</strong> No se suben a ningún servidor. Si querés, podés cortar internet después de abrir esta página.</div>
+</div>
+
+<div class="no-print">
+  <div class="zones">
+    <div class="zone ing" id="zoneIng" tabindex="0">
+      <span class="tag">Ingresos</span>
+      <h3>Facturas que emitiste (ingresos)</h3>
+      <p>Arrastralas acá o hacé clic para elegirlas. Solo PDF.</p>
+      <div class="count" id="countIng"></div>
+      <input type="file" id="fileIng" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <div class="zone gas" id="zoneGas" tabindex="0">
+      <span class="tag">Gastos</span>
+      <h3>Facturas que recibiste (gastos)</h3>
+      <p>Arrastralas acá o hacé clic para elegirlas. Solo PDF.</p>
+      <div class="count" id="countGas"></div>
+      <input type="file" id="fileGas" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+  </div>
+  <div id="status"></div>
+</div>
+
+<section id="dash">
+  <h2>Resumen <small id="dashSub"></small></h2>
+  <div class="print-only" id="printHead" style="margin-bottom:10px;font-size:13px;color:#555"></div>
+  <div id="dashEmpty" class="empty">Todavía no cargaste facturas. Cuando lo hagas, acá vas a ver tus números.</div>
+  <div id="dashBody" hidden>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Facturado neto</div><div class="v" id="kFactNeto"></div><div class="s" id="kFactSub"></div></div>
+      <div class="kpi g"><div class="l">Gastos</div><div class="v" id="kGastos"></div><div class="s" id="kGastosSub"></div></div>
+      <div class="kpi n"><div class="l">Balance</div><div class="v" id="kBalance"></div><div class="s" id="kBalanceSub"></div></div>
+      <div class="kpi n"><div class="l" id="lIvaPagar">IVA a pagar</div><div class="v" id="kIva"></div><div class="s" id="kIvaSub"></div></div>
+      <div class="kpi n"><div class="l" id="lIrpf">IRPF retenido</div><div class="v" id="kIrpf"></div><div class="s" id="kIrpfSub"></div></div>
+      <div class="kpi"><div class="l">Ticket medio</div><div class="v" id="kTicket"></div><div class="s" id="kTicketSub"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Evolución mensual</h3>
+        <div class="chartbox"><canvas id="chMonthly"></canvas></div>
+        <div class="legend"><span><i style="background:#5ee0c4"></i>Ingresos (neto)</span><span><i style="background:#f28b6b"></i>Gastos (neto)</span><span><i style="background:#16202a;height:3px;vertical-align:3px"></i>Balance</span></div>
+      </div>
+      <div class="card">
+        <h3 id="lIvaTitle">IVA por trimestre</h3>
+        <table class="mini" id="ivaTable"></table>
+        <div class="note">Orientativo: confirmalo con tu gestor/contador. No incluye prorratas, percepciones, saldos a favor anteriores ni otros impuestos.</div>
+      </div>
+    </div>
+
+    <div class="grid2b">
+      <div class="card"><h3>Top clientes</h3><div class="bars" id="topCli"></div></div>
+      <div class="card"><h3>Top proveedores</h3><div class="bars" id="topProv"></div></div>
+    </div>
+    <div class="actions no-print">
+      <button class="btn primary" id="btnPrint">Imprimir / guardar PDF</button>
+      <button class="btn" id="btnCsv">Descargar CSV</button>
+    </div>
+  </div>
+</section>
+
+<section id="review" class="no-print">
+  <h2>Revisá los datos <small>Podés corregir cualquier celda. El resumen se actualiza solo.</small></h2>
+  <div id="reviewMsg" style="margin-bottom:10px"></div>
+  <div class="tablewrap">
+    <table class="ed" id="edTable">
+      <thead><tr>
+        <th style="width:104px">Tipo</th>
+        <th style="width:130px">Fecha</th>
+        <th style="width:130px">Nº factura</th>
+        <th style="min-width:230px">Cliente / proveedor</th>
+        <th style="width:120px" id="thId">NIF/CIF</th>
+        <th style="min-width:190px">Concepto</th>
+        <th style="width:100px" id="thBase">Base</th>
+        <th style="width:62px">IVA %</th>
+        <th style="width:90px">IVA</th>
+        <th style="width:84px" id="thIrpf">IRPF</th>
+        <th style="width:100px">Total</th>
+        <th style="width:34px"></th>
+      </tr></thead>
+      <tbody id="edBody"></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnAddIng">+ Agregar ingreso a mano</button>
+    <button class="btn" id="btnAddGas">+ Agregar gasto a mano</button>
+    <button class="btn" id="btnCsv2">Descargar CSV</button>
+    <button class="btn ghost danger" id="btnClear">Borrar todo</button>
+  </div>
+  <p class="note">En amarillo: datos que el lector no encontró con seguridad. Revisalos contra el PDF. Los datos se guardan solo en este navegador (localStorage) para que no los pierdas al cerrar la pestaña.</p>
+</section>
+
+<footer>
+  <span>Hecho por Facundo Gimenez · We Automate · <a href="https://weautomate.es" target="_blank" rel="noopener">weautomate.es</a></span>
+  <span>Instagram <a href="https://instagram.com/facundogimenez.ia" target="_blank" rel="noopener">@facundogimenez.ia</a></span>
+</footer>
+</div>
+
+<!-- Librerías (solo se descargan las librerías; tus PDFs nunca se envían) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="module">
+  import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  window.pdfjsLib = pdfjsLib;
+  window.dispatchEvent(new Event('pdfjs-ready'));
+</script>
+
+<script id="parser-js">
+// PARSER-START
+// Lector de facturas: heurísticas para facturas de España y Argentina.
+// Recibe líneas de texto (reconstruidas a partir de las posiciones de pdf.js) y devuelve campos.
+var FacturaParser = (function () {
+  'use strict';
+
+  function fold(s) { // minúsculas sin acentos, misma longitud que el original
+    var out = '';
+    for (var i = 0; i < s.length; i++) { var c = s[i]; var d = c.normalize('NFD')[0]; out += (d || c); }
+    return out.toLowerCase();
+  }
+
+  // Agrupa los fragmentos de texto de pdf.js en líneas. Huecos grandes => '   ' (separador de columna)
+  function itemsToLines(items) {
+    var its = items.filter(function (i) { return i.str && i.str.trim(); })
+      .sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
+    var rows = [];
+    its.forEach(function (it) {
+      var h = it.h || 10, r = null;
+      for (var k = rows.length - 1; k >= 0 && k >= rows.length - 4; k--) {
+        if (Math.abs(rows[k].y - it.y) <= Math.max(2, Math.min(rows[k].h, h) * 0.45)) { r = rows[k]; break; }
+      }
+      if (!r) { r = { y: it.y, h: h, items: [] }; rows.push(r); }
+      r.items.push(it);
+    });
+    return rows.map(function (r) {
+      r.items.sort(function (a, b) { return a.x - b.x; });
+      var s = '', end = null;
+      r.items.forEach(function (it) {
+        var t = it.str.replace(/\s{3,}/g, '   ');
+        if (end !== null) {
+          var gap = it.x - end, hh = it.h || r.h;
+          if (gap > hh * 1.2) s = s.replace(/\s+$/, '') + '   ';
+          else if (gap > hh * 0.12 && !/\s$/.test(s) && !/^\s/.test(t)) s += ' ';
+        }
+        s += t; end = it.x + (it.w || 0);
+      });
+      return s.trim();
+    }).filter(Boolean);
+  }
+
+  function parseAmount(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim().replace(/[\u2212\u2013]/g, '-');
+    if (!s) return null;
+    var neg = /^\(.*\)$/.test(s) || /-/.test(s);
+    s = s.replace(/[^\d.,]/g, '');
+    if (!/\d/.test(s)) return null;
+    var lc = s.lastIndexOf(','), ld = s.lastIndexOf('.'), intp, dec = '';
+    if (lc >= 0 && ld >= 0) {
+      var i = Math.max(lc, ld); intp = s.slice(0, i); dec = s.slice(i + 1);
+    } else if (lc >= 0 || ld >= 0) {
+      var parts = s.split(lc >= 0 ? ',' : '.');
+      if (parts.length > 2) intp = parts.join('');
+      else if (parts[1].length === 3 && parts[0].length <= 3 && parts[0] !== '0' && parts[0] !== '') intp = parts.join('');
+      else { intp = parts[0]; dec = parts[1]; }
+    } else intp = s;
+    intp = intp.replace(/[.,]/g, '');
+    var v = parseFloat((intp || '0') + '.' + (dec || '0'));
+    if (isNaN(v)) return null;
+    return neg ? -v : v;
+  }
+
+  var MONTHS = { enero: 1, ene: 1, january: 1, jan: 1, febrero: 2, feb: 2, february: 2, marzo: 3, mar: 3, march: 3,
+    abril: 4, abr: 4, april: 4, apr: 4, mayo: 5, may: 5, junio: 6, jun: 6, june: 6, julio: 7, jul: 7, july: 7,
+    agosto: 8, ago: 8, august: 8, aug: 8, septiembre: 9, setiembre: 9, sep: 9, sept: 9, set: 9, september: 9,
+    octubre: 10, oct: 10, october: 10, noviembre: 11, nov: 11, november: 11, diciembre: 12, dic: 12, december: 12, dec: 12 };
+
+  function mkDate(y, m, d) {
+    y = +y; m = +m; d = +d;
+    if (y < 100) y += 2000;
+    if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  // Devuelve [{iso, index, len}] con las fechas de un texto (ya en minúsculas)
+  function findDates(f) {
+    var out = [], m, re;
+    re = /(?:^|[^\d])(\d{1,2})\s?[\/.\-]\s?(\d{1,2})\s?[\/.\-]\s?(\d{4}|\d{2})(?![\d])/g;
+    while ((m = re.exec(f))) {
+      var a = +m[1], b = +m[2], iso = (b > 12 && a <= 12) ? mkDate(m[3], a, b) : mkDate(m[3], b, a);
+      if (iso) out.push({ iso: iso, index: m.index, len: m[0].length });
+    }
+    re = /(?:^|[^\d])(\d{4})[\-\/](\d{1,2})[\-\/](\d{1,2})(?![\d])/g;
+    while ((m = re.exec(f))) { var iso2 = mkDate(m[1], m[2], m[3]); if (iso2) out.push({ iso: iso2, index: m.index, len: m[0].length }); }
+    re = /(\d{1,2})\s*(?:de\s+)?([a-z]{3,10})\.?,?\s*(?:de\s+|del\s+)?(\d{4})/g;
+    while ((m = re.exec(f))) { if (MONTHS[m[2]]) { var iso3 = mkDate(m[3], MONTHS[m[2]], m[1]); if (iso3) out.push({ iso: iso3, index: m.index, len: m[0].length }); } }
+    re = /([a-z]{3,10})\.?\s+(\d{1,2}),?\s+(\d{4})/g;
+    while ((m = re.exec(f))) { if (MONTHS[m[1]]) { var iso4 = mkDate(m[3], MONTHS[m[1]], m[2]); if (iso4) out.push({ iso: iso4, index: m.index, len: m[0].length }); } }
+    return out.sort(function (x, y) { return x.index - y.index; });
+  }
+
+  // Importes en un texto (ignora fechas y porcentajes)
+  function amountsIn(str) {
+    var f = fold(str);
+    findDates(f).forEach(function (d) { str = str.slice(0, d.index) + ' '.repeat(d.len) + str.slice(d.index + d.len); });
+    str = str.replace(/[\u2212\u2013]/g, '-');
+    var re = /(?<![\w.,\/-])\(?-?\s?(?:[$€]\s?)?-?(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\)?(?![\d\/]|[.,]\d)/g;
+    var out = [], m;
+    while ((m = re.exec(str))) {
+      var after = str.slice(m.index + m[0].length).trimStart();
+      if (after[0] === '%') continue;
+      var v = parseAmount(m[0]);
+      if (v !== null) out.push(v);
+    }
+    return out;
+  }
+
+  var ES_ID = /\b(?:ES)?(?:[A-HJNP-SUVW][-\s]?\d{7}[-\s]?[0-9A-J]|\d{8}[-\s]?[A-Z]|[XYZ][-\s]?\d{7}[-\s]?[A-Z])\b/g;
+  var AR_ID = /\b(?:20|23|24|27|30|33|34)-?\d{8}-?\d\b/g;
+  function idsIn(line) {
+    if (/iban|cbu|swift|bic\b|tel[eé]?f|cae/i.test(line)) { line = line.replace(/(iban|cbu)\s*:?\s*[A-Z0-9 ]+/ig, ''); }
+    var out = [], m;
+    AR_ID.lastIndex = 0; while ((m = AR_ID.exec(line))) out.push(m[0]);
+    ES_ID.lastIndex = 0; while ((m = ES_ID.exec(line))) out.push(m[0]);
+    return out;
+  }
+
+  var round2 = function (v) { return Math.round(v * 100) / 100; };
+  var KNOWN_IVA = [21, 27, 10.5, 10, 5, 4, 2.5, 0];
+
+  function snapRate(r, list) {
+    for (var i = 0; i < list.length; i++) if (Math.abs(list[i] - r) < 0.25) return list[i];
+    return Math.round(r * 10) / 10;
+  }
+
+  function segs(line) { return line.split(/\s{3,}/).map(function (s) { return s.trim(); }).filter(Boolean); }
+
+  function cleanName(s) {
+    if (!s) return '';
+    s = s.split(/\s{3,}/)[0];
+    s = s.replace(/\b(cif\/nif|nif\/cif|c\.?i\.?f|n\.?i\.?f|cuit|cuil|dni|nie|vat\s*(?:no|number|id)?|tax\s*id|domicilio|direcci[oó]n|condici[oó]n)\b.*$/i, '');
+    s = s.replace(/[|·•]+.*$/, '').replace(/^[\s:,\-–]+|[\s:,\-–]+$/g, '').replace(/\s{2,}/g, ' ');
+    if (!/[a-zA-ZÀ-ÿ]{2,}/.test(s)) return '';
+    return s.slice(0, 80);
+  }
+
+  var DOC_WORDS = /^(factura|invoice|original|duplicado|triplicado|copia|recibo|p[aá]gina|page|fecha|date|cod\.?|c[oó]digo|n[uú]mero|nro|tel|email|e-mail|www|http|[abcem])\b/i;
+  var COMPANY_SUFFIX = /\b(s\.?\s?l\.?u?|s\.?\s?a\.?u?|sau|slu|s\.?r\.?l\.?|s\.?a\.?s\.?|inc\.?|ltd\.?|limited|gmbh|llc|bv|corp\.?|sociedad|cooperativa|aut[oó]nom[oa])\b/i;
+
+  function parse(lines, opts) {
+    opts = opts || {};
+    var L = lines.map(function (s) { return s.replace(/\s+$/, ''); });
+    var F = L.map(fold);
+    var low = {}, r = { fecha: '', numero: '', emisor: '', emisorId: '', receptor: '', receptorId: '', concepto: '',
+      base: null, ivaPct: null, iva: null, irpfPct: null, irpf: null, total: null, moneda: '' };
+    var used = {}; // líneas ya consumidas por algún importe
+
+    // ---------- Importes por etiqueta ----------
+    function byLabels(res, opt) {
+      opt = opt || {};
+      for (var k = 0; k < res.length; k++) {
+        var order = [];
+        for (var i = 0; i < F.length; i++) order.push(i);
+        if (opt.fromEnd) order.reverse();
+        for (var j = 0; j < order.length; j++) {
+          var i2 = order[j], m = res[k].exec(F[i2]);
+          if (!m) continue;
+          if (opt.exclude && opt.exclude.test(F[i2])) continue;
+          var rest = L[i2].slice(m.index + m[0].length);
+          var am = amountsIn(rest);
+          if (!am.length && i2 + 1 < L.length && !/[a-z]{4,}/i.test(L[i2 + 1].replace(/eur|usd|ars|pesos/ig, ''))) {
+            var hs = segs(F[i2]), vs = segs(L[i2 + 1]);
+            if (hs.length > 1 && hs.length === vs.length) {
+              for (var q = 0; q < hs.length; q++) if (res[k].test(hs[q])) { am = amountsIn(vs[q]); break; }
+            } else if (hs.length === 1) am = amountsIn(L[i2 + 1]);
+          }
+          if (am.length) return { v: am[am.length - 1], i: i2, line: L[i2] };
+        }
+      }
+      return null;
+    }
+
+    var tTotal = byLabels([/total\s+(de\s+(la\s+)?)?factura/, /importe\s+total/, /total\s+a\s+(pagar|abonar|cobrar)/,
+      /total\s+(due|amount)|amount\s+due|balance\s+due|total\s+eur/, /total\s*\(?\s*(iva|impuestos?)\s+incl/,
+      /(^|[^a-z])total(?!\s*(de\s+)?(iva|i\.v\.a|vat|irpf|retenc|neto|base|bruto|imponible|percep|otros|tributos|exento|no\s+gravado|conceptos|unidades|items|horas))/], { fromEnd: true, exclude: /subtotal|sub-total|sub\s+total/ });
+    var tBase = byLabels([/importe\s+neto\s+gravado|neto\s+gravado/, /base\s+imponible|base\s+imp\.?/, /subtotal|sub-total|sub\s+total/,
+      /importe\s+neto|total\s+neto|(^|\s)neto\b/, /net\s+amount|net\s+total|amount\s+before\s+tax|total\s+excl/, /(^|\s)base\b/], { fromEnd: true });
+
+    // IVA: puede haber varias líneas (21%, 10,5%...)
+    var ivaLines = [], totalIvaLine = null;
+    for (var i = 0; i < F.length; i++) {
+      var f = F[i];
+      var m = /(^|[^a-z])(i\.?\s?v\.?\s?a\.?|vat|cuota\s+iva|tax(?!\s*(id|no|number|reg)))(?![a-z])/.exec(f);
+      if (!m) continue;
+      if (/condici|responsable|exento|incluid|incl\.|cuit|monotribut|consumidor|inscript|r[eé]gimen|reverse|inversi[oó]n del sujeto/.test(f) && !/\d+([.,]\d+)?\s*%/.test(f)) continue;
+      if (/base\s+imponible|neto\s+gravado|subtotal/.test(f) && !/cuota/.test(f)) continue;
+      if (tTotal && i === tTotal.i) continue;
+      var rest = L[i].slice(m.index + m[0].length);
+      var am = amountsIn(rest);
+      if (!am.length && i + 1 < L.length && !/[a-z]{4,}/i.test(L[i + 1].replace(/eur|usd|ars|pesos/ig, ''))) am = amountsIn(L[i + 1]);
+      if (!am.length) continue;
+      var rm = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/.exec(f);
+      var rate = rm ? parseAmount(rm[1].replace(',', '.')) : null;
+      var entry = { v: am[am.length - 1], rate: rate, i: i };
+      if (/total\s+(de\s+)?(iva|i\.v\.a|vat)|(iva|vat)\s+total/.test(f)) totalIvaLine = entry; else ivaLines.push(entry);
+    }
+    var ivaFound = null, ivaRate = null, ivaMixed = false;
+    if (totalIvaLine) { ivaFound = totalIvaLine.v; ivaRate = totalIvaLine.rate; }
+    if (ivaLines.length) {
+      var seen = {}, sum = 0, best = null;
+      ivaLines.forEach(function (e) { var key = e.rate + '|' + e.v; if (seen[key]) return; seen[key] = 1; sum += e.v; if (e.v > 0 && (!best || e.v > best.v)) best = e; });
+      var nonZero = ivaLines.filter(function (e) { return e.v > 0; });
+      ivaMixed = Object.keys(nonZero.reduce(function (a, e) { a[e.rate] = 1; return a; }, {})).length > 1;
+      if (ivaFound == null) ivaFound = round2(sum);
+      if (ivaRate == null && best) ivaRate = best.rate;
+      if (ivaRate == null && !best && ivaLines[0].rate != null) ivaRate = ivaLines[0].rate;
+    }
+
+    var tIrpf = byLabels([/(^|[^a-z])irpf/, /retenci[o]n(?!\s+(de\s+)?(iibb|ingresos brutos|iva))/, /withholding/]);
+    var irpfRate = null;
+    if (tIrpf) { var rr = /(\d{1,2}(?:[.,]\d{1,2})?)\s*%/.exec(fold(tIrpf.line)); if (rr) irpfRate = parseAmount(rr[1].replace(',', '.')); }
+
+    var otros = 0;
+    for (var o = 0; o < F.length; o++) {
+      if (/percepci|otros\s+tributos|impuestos?\s+internos|recargo\s+de\s+equivalencia/.test(F[o]) && !/total/.test(F[o].replace(/importe\s+otros\s+tributos/, ''))) {
+        var a2 = amountsIn(L[o]); if (a2.length) otros += a2[a2.length - 1];
+      }
+    }
+    var tOtros = byLabels([/importe\s+otros\s+tributos/]);
+    if (tOtros) otros = tOtros.v;
+
+    // Tabla de totales en formato encabezado + fila de valores
+    var base = tBase ? tBase.v : null, total = tTotal ? tTotal.v : null, iva = ivaFound;
+    if (base == null || total == null || iva == null) {
+      for (var h = 0; h < F.length - 1; h++) {
+        var hs = segs(F[h]), vs = segs(L[h + 1]);
+        var keys = hs.map(function (s) {
+          if (/base|neto|subtotal/.test(s)) return 'base';
+          if (/cuota|(^|\s)(iva|vat)(\s|$)|importe\s+iva/.test(s) && !/%/.test(s)) return 'iva';
+          if (/irpf|retenc/.test(s)) return 'irpf';
+          if (/total/.test(s)) return 'total';
+          return null;
+        });
+        var nk = keys.filter(Boolean).length;
+        if (nk < 2 || amountsIn(L[h]).length || hs.length !== vs.length) continue;
+        keys.forEach(function (k, idx) {
+          if (!k) return; var a = amountsIn(vs[idx]); if (!a.length) return;
+          var v = a[a.length - 1];
+          if (k === 'base' && base == null) { base = v; }
+          if (k === 'iva' && iva == null) { iva = v; }
+          if (k === 'total' && total == null) { total = v; }
+          if (k === 'irpf' && !tIrpf) { tIrpf = { v: v, line: '' }; }
+        });
+        break;
+      }
+    }
+    var irpf = tIrpf ? Math.abs(tIrpf.v) : null;
+    if (irpfRate != null) irpfRate = Math.abs(irpfRate);
+
+    // ---------- Conciliación ----------
+    if (base == null && total == null) { low.base = low.total = low.iva = true; }
+    if (total == null && base != null) { total = round2(base + (iva || 0) - (irpf || 0) + otros); low.total = true; }
+    if (base == null && total != null) { base = round2(total - (iva || 0) + (irpf || 0) - otros); low.base = true; }
+    if (iva == null && base != null && total != null) {
+      var d = round2(total - base + (irpf || 0) - otros);
+      if (Math.abs(d) < 0.01) iva = 0;
+      else if (d > 0) { iva = d; low.iva = true; }
+      else { iva = 0; low.iva = true; }
+    }
+    if (iva == null) { iva = 0; low.iva = true; }
+    if (base != null && total != null) {
+      var diff = round2(base + iva - (irpf || 0) + otros - total);
+      var tol = 0.02 + Math.abs(total) * 0.002;
+      if (Math.abs(diff) > tol) {
+        if (irpf == null && diff > 0 && base > 0) {
+          var pr = diff / base * 100, snap = null;
+          [1, 2, 7, 15, 19, 20, 21].forEach(function (x) { if (Math.abs(pr - x) < 0.2) snap = x; });
+          if (snap) { irpf = diff; irpfRate = snap; low.irpf = true; }
+          else { low.base = low.iva = low.total = true; }
+        } else { low.base = low.iva = low.total = true; }
+      }
+    }
+    if (irpf == null) irpf = 0;
+    if (ivaRate == null && base > 0 && iva > 0) ivaRate = snapRate(iva / base * 100, KNOWN_IVA);
+    if (ivaRate == null && iva === 0) ivaRate = 0;
+    if (ivaRate != null && base > 0 && iva > 0 && !ivaMixed && Math.abs(base * ivaRate / 100 - iva) > 0.05 + iva * 0.01) low.iva = true;
+    if (irpfRate == null && irpf > 0 && base > 0) irpfRate = snapRate(irpf / base * 100, [1, 2, 7, 15, 19]);
+    if (irpf === 0) irpfRate = irpfRate || 0;
+    r.base = base; r.iva = iva; r.irpf = irpf; r.total = total;
+    r.ivaPct = ivaMixed ? null : ivaRate; r.irpfPct = irpfRate; r.otros = otros;
+    if (ivaMixed) r.ivaNota = 'varios tipos';
+
+    // ---------- Fecha ----------
+    var dateLabel = /(fecha(\s+de)?(\s+(emision|expedicion|factura|operacion|comprobante))?|invoice\s+date|issue\s+date|date(\s+of\s+issue)?|issued(\s+on)?|emitida\s+el)\s*:?/;
+    var dateBad = /venc|vto|cae|desde|hasta|period|due|vigencia|pago|entrega|servicio/;
+    for (var di = 0; di < F.length && !r.fecha; di++) {
+      var dm = dateLabel.exec(F[di]);
+      if (!dm) continue;
+      var after = F[di].slice(dm.index);
+      var afterLabel = after.slice(dm[0].length, dm[0].length + 14);
+      if (dateBad.test(afterLabel) || dateBad.test(dm[0])) {
+        // puede haber otra etiqueta en la misma línea; seguimos buscando
+        var dd2 = findDates(F[di]).filter(function (x) { return x.index > dm.index; });
+        if (!dd2.length) continue;
+      }
+      var ds = findDates(after);
+      var segBad = ds.filter(function (x) { var pre = after.slice(Math.max(0, x.index - 25), x.index); return !dateBad.test(pre); });
+      if (segBad.length) r.fecha = segBad[0].iso;
+      else if (di + 1 < F.length && !ds.length) { var nd = findDates(F[di + 1]); if (nd.length) r.fecha = nd[0].iso; }
+    }
+    if (!r.fecha) {
+      for (var dj = 0; dj < F.length && !r.fecha; dj++) {
+        if (dateBad.test(F[dj])) continue;
+        var dz = findDates(F[dj]); if (dz.length) r.fecha = dz[0].iso;
+      }
+      low.fecha = true;
+    }
+
+    // ---------- Número ----------
+    var pv = null, cn = null;
+    F.forEach(function (f) {
+      var a = /punto\s+de\s+venta\s*:?\s*(\d{1,5})/.exec(f); if (a && !pv) pv = a[1];
+      var b = /comp(?:robante)?\.?\s*n(?:ro|[º°o])\.?\s*:?\s*(\d{1,8})/.exec(f); if (b && !cn) cn = b[1];
+    });
+    if (pv && cn) r.numero = pv.padStart(5, '0') + '-' + cn.padStart(8, '0');
+    if (!r.numero) F.forEach(function (f) { var a = /(?:^|[^\d-])(\d{4,5})\s?-\s?(\d{8})(?![\d-])/.exec(f); if (a && !r.numero && /factura|comprobante|nro|n[º°]/.test(f)) r.numero = a[1].padStart(5, '0') + '-' + a[2]; });
+    if (!r.numero) {
+      var numLabels = [/(?:n(?:u)mero|num\.?|n[º°o]\.?|nro\.?)\s*(?:de\s+)?factura/, /factura\s*(?:num(?:ero)?\.?|nro\.?|n\s*[º°o.]+|#)/,
+        /invoice\s*(?:number|no\.?|num(?:ber)?|#|id)?/, /comp(?:robante)?\.?\s*n(?:ro|[º°o])\.?/,
+        /(?:^|\s)n(?:u)mero(?!\s+de\s+(cliente|cuenta|pedido|contrato|cae|iban|telefono|socio|referencia))/, /(?:^|\s)(?:n[º°]|nro\.?|ref\.?|referencia)(?=[\s:.])/, /(?:^|\s)serie\b/];
+      outer: for (var nl = 0; nl < numLabels.length; nl++) {
+        for (var ni = 0; ni < F.length; ni++) {
+          var re = new RegExp(numLabels[nl].source, 'g'), mm;
+          while ((mm = re.exec(F[ni]))) {
+            var rest2 = L[ni].slice(mm.index + mm[0].length).replace(/^\s*[:#.º°]?\s*/, '');
+            var tk = /^([A-Za-z0-9][A-Za-z0-9\-\/._]{0,30})/.exec(rest2);
+            if (!tk) {
+              if (!rest2.trim() && ni + 1 < L.length) tk = /^([A-Za-z0-9][A-Za-z0-9\-\/._]{0,30})/.exec(L[ni + 1].trim());
+              if (!tk) continue;
+            }
+            var tok = tk[1].replace(/[.\-\/]+$/, '');
+            if (!/\d/.test(tok) || findDates(fold(tok)).length) continue;
+            r.numero = tok; break outer;
+          }
+        }
+      }
+    }
+    if (!r.numero) {
+      for (var nk2 = 0; nk2 < L.length && !r.numero; nk2++) {
+        var pm = /\b([A-Z]{1,6}[-\/]?\d{2,4}[-\/]\d{1,6})\b/.exec(L[nk2]);
+        if (pm && !findDates(fold(pm[1])).length) r.numero = pm[1];
+      }
+      if (!r.numero && opts.fileName) r.numero = opts.fileName.replace(/\.pdf$/i, '');
+      low.numero = true;
+    }
+
+    // ---------- Partes (emisor / receptor) ----------
+    var recLabel = /^(?:cliente\s*\/\s*receptor|datos\s+del\s+cliente|datos\s+del\s+receptor|cliente|receptor|destinatario|facturar\s+a|facturado\s+a|bill(?:ed)?\s+to|customer|sold\s+to|se[nñ]or(?:es|\/es|\(es\))?|sr(?:es)?\.|apellido\s+y\s+nombre\s*\/\s*raz[o]n\s+social|raz[o]n\s+social\s+(?:del\s+)?(?:cliente|receptor)|nombre\s+del\s+cliente)\b\s*:?\s*/;
+    var issLabel = /^(?:raz[o]n\s+social|emisor|datos\s+del\s+emisor|proveedor|vendedor|prestador|from)\b\s*:?\s*/;
+    var recIdx = -1, issIdx = -1;
+    function labeledName(lbl, skipIdx) {
+      for (var i = 0; i < L.length; i++) {
+        if (i === skipIdx) continue;
+        var ss = segs(L[i]), fs = segs(F[i]);
+        for (var s = 0; s < fs.length; s++) {
+          var mm = lbl.exec(fs[s]); if (!mm) continue;
+          var val = cleanName(ss[s].slice(mm[0].length));
+          if (!val && s + 1 < ss.length) val = cleanName(ss[s + 1]);
+          if (!val && i + 1 < L.length) {
+            var ns = segs(L[i + 1]);
+            val = cleanName(ns.length === ss.length ? ns[s] : ns[0]);
+            if (val && /^(numero|fecha|nif|cif|cuit|invoice|date)\b/.test(fold(val))) val = '';
+          }
+          if (val) return { v: val, i: i };
+        }
+      }
+      return null;
+    }
+    var rec = labeledName(recLabel, -1);
+    if (rec) { r.receptor = rec.v; recIdx = rec.i; } else low.receptor = true;
+    var iss = labeledName(issLabel, recIdx);
+    if (iss) { r.emisor = iss.v; issIdx = iss.i; }
+    else {
+      for (var t = 0; t < Math.min(L.length, 12); t++) {
+        var first = segs(L[t])[0] || '';
+        var cn2 = cleanName(first);
+        if (!cn2 || DOC_WORDS.test(fold(cn2)) || cn2.length < 3 || t === recIdx) continue;
+        if (/^\d/.test(cn2) || /@|www\.|http/.test(cn2)) continue;
+        r.emisor = cn2; issIdx = t;
+        if (!(COMPANY_SUFFIX.test(cn2) || (cn2 === cn2.toUpperCase() && /[A-Z]{3,}/.test(cn2)))) low.emisor = true;
+        break;
+      }
+      if (!r.emisor) low.emisor = true;
+    }
+    // Identificadores fiscales
+    var allIds = [];
+    L.forEach(function (l, i) { idsIn(l).forEach(function (id) { allIds.push({ id: id.replace(/\s/g, ''), i: i }); }); });
+    if (recIdx >= 0) {
+      var ri = allIds.filter(function (x) { return x.i >= recIdx && x.i <= recIdx + 3; })[0];
+      if (ri) r.receptorId = ri.id;
+    }
+    var ii = allIds.filter(function (x) { return x.id !== r.receptorId; });
+    if (issIdx >= 0) {
+      var near = ii.filter(function (x) { return x.i >= issIdx && x.i <= issIdx + 4; })[0];
+      if (near) r.emisorId = near.id;
+    }
+    if (!r.emisorId && ii.length) r.emisorId = ii[0].id;
+
+    // ---------- Concepto ----------
+    for (var c = 0; c < F.length - 1 && !r.concepto; c++) {
+      if (!/^(descripci[o]n|concepto|detalle|description|producto|servicio|codigo|item)/.test(F[c].trim())) continue;
+      for (var c2 = c + 1; c2 < Math.min(F.length, c + 4); c2++) {
+        var cand = segs(L[c2]).filter(function (s) { return /[a-zA-Z]{3,}/.test(s); })[0];
+        if (cand) { r.concepto = cand.replace(/^\d+\s+/, '').slice(0, 120); break; }
+      }
+    }
+
+    // ---------- Moneda ----------
+    var all = L.join('\n');
+    var eur = (all.match(/€|\bEUR\b/g) || []).length, usd = (all.match(/US\$|\bUSD\b|U\$S/g) || []).length, ars = (all.match(/\$|\bARS\b|pesos/gi) || []).length - usd;
+    r.moneda = eur >= Math.max(usd, ars) && eur > 0 ? 'EUR' : (usd > ars ? 'USD' : (ars > 0 ? 'ARS' : (opts.country === 'AR' ? 'ARS' : 'EUR')));
+
+    r.low = low;
+    return r;
+  }
+
+  return { parse: parse, itemsToLines: itemsToLines, parseAmount: parseAmount, amountsIn: amountsIn, findDates: findDates, fold: fold };
+})();
+if (typeof module !== 'undefined') module.exports = FacturaParser;
+// PARSER-END
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var STORE = 'tablero-facturas-v1';
+  var state = { rows: [], country: 'ES', year: 'all' };
+  var charts = {};
+  var $ = function (id) { return document.getElementById(id); };
+
+  var LABELS = {
+    ES: { id: 'NIF/CIF', base: 'Base', irpf: 'IRPF', irpfK: 'IRPF retenido', irpfSub: 'Te lo retuvieron tus clientes (a cuenta de tu renta)',
+      ivaTitle: 'IVA por trimestre', rep: 'Repercutido', sop: 'Soportado', res: 'A pagar', ivaK: 'IVA a pagar', locale: 'es-ES', cur: 'EUR', baseLong: 'base imponible' },
+    AR: { id: 'CUIT', base: 'Neto gravado', irpf: 'Retenc.', irpfK: 'Retenciones sufridas', irpfSub: 'Retenciones que te aplicaron en las facturas',
+      ivaTitle: 'IVA por mes', rep: 'Débito fiscal', sop: 'Crédito fiscal', res: 'Saldo', ivaK: 'Saldo de IVA', locale: 'es-AR', cur: 'ARS', baseLong: 'neto gravado' }
+  };
+  function lab() { return LABELS[state.country]; }
+
+  function money(v, dec) {
+    var l = lab();
+    return new Intl.NumberFormat(l.locale, { style: 'currency', currency: l.cur, useGrouping: 'always', maximumFractionDigits: dec == null ? 2 : dec, minimumFractionDigits: dec == null ? 2 : dec }).format(v || 0);
+  }
+  function numStr(v) { return v == null || v === '' || isNaN(v) ? '' : (Math.round(v * 100) / 100).toFixed(Math.round(v) === v && Math.abs(v) < 100 ? 0 : 2).replace('.', ','); }
+  function n(v) { return typeof v === 'number' && !isNaN(v) ? v : 0; }
+
+  // ---------- Persistencia ----------
+  function save() { try { localStorage.setItem(STORE, JSON.stringify({ rows: state.rows, country: state.country })); } catch (e) {} }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (d && d.rows) { state.rows = d.rows; state.country = d.country || 'ES'; return d.rows.length; }
+    } catch (e) {}
+    return 0;
+  }
+
+  // ---------- Lectura de PDFs ----------
+  function pdfReady() {
+    return new Promise(function (res, rej) {
+      if (window.pdfjsLib) return res(window.pdfjsLib);
+      var t = setTimeout(function () { rej(new Error('No se pudo cargar el lector de PDF. Revisá tu conexión y recargá la página.')); }, 20000);
+      window.addEventListener('pdfjs-ready', function () { clearTimeout(t); res(window.pdfjsLib); }, { once: true });
+    });
+  }
+
+  async function pdfLines(file) {
+    var lib = await pdfReady();
+    var buf = await file.arrayBuffer();
+    var doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true,
+      cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/', cMapPacked: true }).promise;
+    var lines = [];
+    for (var p = 1; p <= Math.min(doc.numPages, 10); p++) {
+      var page = await doc.getPage(p);
+      var tc = await page.getTextContent();
+      var items = tc.items.map(function (it) { return { str: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: it.height || Math.abs(it.transform[3]) }; });
+      lines = lines.concat(FacturaParser.itemsToLines(items));
+    }
+    await doc.destroy();
+    return lines;
+  }
+
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+
+  async function handleFiles(files, tipo) {
+    var list = Array.prototype.filter.call(files, function (f) { return !/^\._/.test(f.name) && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf'); });
+    var skipped = files.length - list.length;
+    if (!list.length) { setStatus(skipped ? 'Solo se aceptan archivos PDF.' : '', true); return; }
+    var ok = 0, empty = [], fail = [], dup = 0;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      setStatus('Leyendo ' + (i + 1) + ' de ' + list.length + ': ' + f.name);
+      if (state.rows.some(function (r) { return r.archivo === f.name && r.tipo === tipo && r.size === f.size; })) { dup++; continue; }
+      try {
+        var lines = await pdfLines(f);
+        var row;
+        if (!lines.join('').trim()) {
+          empty.push(f.name);
+          row = { fecha: '', numero: f.name.replace(/\.pdf$/i, ''), emisor: '', receptor: '', emisorId: '', receptorId: '', concepto: '', base: null, iva: null, ivaPct: null, irpf: 0, irpfPct: 0, total: null, moneda: '',
+            low: { fecha: 1, numero: 1, emisor: 1, receptor: 1, base: 1, iva: 1, total: 1 } };
+        } else {
+          row = FacturaParser.parse(lines, { fileName: f.name, country: state.country });
+          ok++;
+        }
+        row.id = uid(); row.tipo = tipo; row.archivo = f.name; row.size = f.size;
+        state.rows.push(row);
+      } catch (e) {
+        console.error(e); fail.push(f.name + (e && e.message && /cargar el lector/.test(e.message) ? ' (' + e.message + ')' : ''));
+      }
+    }
+    var msg = ok + ' factura' + (ok === 1 ? '' : 's') + ' leída' + (ok === 1 ? '' : 's') + '.';
+    if (dup) msg += ' ' + dup + ' ya estaba' + (dup === 1 ? '' : 'n') + ' cargada' + (dup === 1 ? '' : 's') + '.';
+    if (empty.length) msg += ' Sin texto (¿escaneada?): ' + empty.join(', ') + '. Completá esos datos a mano.';
+    if (fail.length) msg += ' No se pudo leer: ' + fail.join(', ') + '.';
+    setStatus(msg, fail.length > 0);
+    save(); renderTable(); renderDash();
+  }
+
+  function setStatus(t, err) { var s = $('status'); s.textContent = t; s.className = ''; if (err) s.innerHTML = '<span class="err"></span>', s.firstChild.textContent = t; }
+
+  function setupZone(zoneId, inputId, tipo) {
+    var z = $(zoneId), inp = $(inputId);
+    z.addEventListener('click', function () { inp.click(); });
+    z.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+    inp.addEventListener('change', function () { var fl = Array.prototype.slice.call(inp.files || []); inp.value = ''; if (fl.length) handleFiles(fl, tipo); });
+    ['dragenter', 'dragover'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove('over'); }); });
+    z.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files, tipo); });
+  }
+  // Evitar que el navegador abra el PDF si se suelta fuera de las zonas
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  // ---------- Tabla editable ----------
+  function cpField(r) { return r.tipo === 'ingreso' ? 'receptor' : 'emisor'; }
+  function cpIdField(r) { return r.tipo === 'ingreso' ? 'receptorId' : 'emisorId'; }
+  function counterparty(r) { return (r[cpField(r)] || '').trim(); }
+
+  function checkRow(r) {
+    if (r.base == null || r.total == null) return '';
+    var d = n(r.base) + n(r.iva) - n(r.irpf) + n(r.otros) - n(r.total);
+    return Math.abs(d) > 0.02 + Math.abs(n(r.total)) * 0.002 ? 'No cuadra: base + IVA − ' + lab().irpf + ' = ' + numStr(n(r.base) + n(r.iva) - n(r.irpf) + n(r.otros)) : '';
+  }
+
+  function lowCount() {
+    var c = 0;
+    state.rows.forEach(function (r) { var lw = r.low || {}; ['fecha', 'numero', 'base', 'iva', 'irpf', 'total'].forEach(function (k) { if (lw[k]) c++; }); if (lw[cpField(r)]) c++; });
+    return c;
+  }
+
+  function renderTable() {
+    var tb = $('edBody'); tb.innerHTML = '';
+    var rows = state.rows.slice().sort(function (a, b) { return (a.tipo === b.tipo ? 0 : a.tipo === 'ingreso' ? -1 : 1) || String(a.fecha || '9').localeCompare(String(b.fecha || '9')); });
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      r.low = r.low || {};
+      function cell(content, extra) { var td = document.createElement('td'); td.appendChild(content); if (extra) td.appendChild(extra); tr.appendChild(td); return td; }
+      function inp(field, opts) {
+        opts = opts || {};
+        var i = document.createElement('input');
+        i.type = opts.type || 'text';
+        if (opts.num) { i.className = 'num'; i.inputMode = 'decimal'; i.value = numStr(r[field]); }
+        else i.value = r[opts.realField || field] || '';
+        var lowKey = opts.lowKey || field;
+        if (r.low[lowKey]) i.classList.add('low');
+        i.addEventListener('input', function () {
+          var key = opts.realField || field;
+          r[key] = opts.num ? FacturaParser.parseAmount(i.value) : i.value;
+          if (r.low[lowKey]) { delete r.low[lowKey]; i.classList.remove('low'); }
+          if (opts.num) updChk();
+          save(); scheduleDash(); updReviewMsg();
+        });
+        return i;
+      }
+      var sel = document.createElement('select');
+      [['ingreso', 'Ingreso'], ['gasto', 'Gasto']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      sel.value = r.tipo;
+      sel.addEventListener('change', function () { r.tipo = sel.value; save(); renderTable(); renderDash(); });
+      cell(sel);
+      cell(inp('fecha', { type: 'date' }));
+      cell(inp('numero'));
+      var fileDiv = document.createElement('div'); fileDiv.className = 'file'; fileDiv.textContent = r.archivo || 'cargada a mano'; fileDiv.title = r.archivo || '';
+      cell(inp(cpField(r), { realField: cpField(r), lowKey: cpField(r) }), fileDiv);
+      cell(inp(cpIdField(r)));
+      cell(inp('concepto'));
+      cell(inp('base', { num: true }));
+      cell(inp('ivaPct', { num: true }));
+      cell(inp('iva', { num: true }));
+      cell(inp('irpf', { num: true }));
+      var chk = document.createElement('div'); chk.className = 'chk';
+      cell(inp('total', { num: true }), chk);
+      function updChk() { chk.textContent = checkRow(r); }
+      updChk();
+      var del = document.createElement('button'); del.className = 'del'; del.title = 'Quitar fila'; del.textContent = '×';
+      del.addEventListener('click', function () { state.rows = state.rows.filter(function (x) { return x !== r; }); save(); renderTable(); renderDash(); });
+      cell(del);
+      tb.appendChild(tr);
+    });
+    if (!rows.length) {
+      var tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 12; td.style.cssText = 'padding:22px;text-align:center;color:#64707d'; td.textContent = 'Sin facturas todavía.';
+      tr.appendChild(td); tb.appendChild(tr);
+    }
+    var ci = state.rows.filter(function (r) { return r.tipo === 'ingreso'; }).length, cg = state.rows.length - ci;
+    $('countIng').textContent = ci ? ci + ' cargada' + (ci === 1 ? '' : 's') : '';
+    $('countGas').textContent = cg ? cg + ' cargada' + (cg === 1 ? '' : 's') : '';
+    updReviewMsg();
+  }
+
+  function updReviewMsg() {
+    var c = lowCount(), el = $('reviewMsg');
+    el.innerHTML = '';
+    if (c) { var s = document.createElement('span'); s.className = 'review-msg'; s.textContent = c + ' dato' + (c === 1 ? '' : 's') + ' para revisar (marcados en amarillo).'; el.appendChild(s); }
+  }
+
+  function addManual(tipo) {
+    state.rows.push({ id: uid(), tipo: tipo, archivo: '', fecha: '', numero: '', emisor: '', receptor: '', emisorId: '', receptorId: '', concepto: '', base: 0, ivaPct: state.country === 'AR' ? 21 : 21, iva: 0, irpf: 0, irpfPct: 0, total: 0, moneda: lab().cur, low: {} });
+    save(); renderTable(); renderDash();
+  }
+
+  // ---------- Dashboard ----------
+  var dashTimer = null;
+  function scheduleDash() { clearTimeout(dashTimer); dashTimer = setTimeout(renderDash, 200); }
+
+  function periodKey(fecha) {
+    if (!fecha || !/^\d{4}-\d{2}/.test(fecha)) return 'Sin fecha';
+    var y = fecha.slice(0, 4), m = +fecha.slice(5, 7);
+    return state.country === 'AR' ? y + '-' + String(m).padStart(2, '0') : y + ' T' + Math.ceil(m / 3);
+  }
+  var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function periodLabel(k) { if (state.country === 'AR' && /^\d{4}-\d{2}$/.test(k)) return MES[+k.slice(5) - 1] + ' ' + k.slice(0, 4); return k; }
+
+  function renderYears() {
+    var ys = {}; state.rows.forEach(function (r) { if (/^\d{4}/.test(r.fecha || '')) ys[r.fecha.slice(0, 4)] = 1; });
+    var sel = $('yearSel'), cur = state.year;
+    sel.innerHTML = '<option value="all">Todo</option>';
+    Object.keys(ys).sort().forEach(function (y) { var o = document.createElement('option'); o.value = y; o.textContent = y; sel.appendChild(o); });
+    if (cur !== 'all' && !ys[cur]) cur = 'all';
+    sel.value = state.year = cur;
+  }
+
+  function renderDash() {
+    renderYears();
+    var l = lab();
+    $('thId').textContent = l.id; $('thBase').textContent = l.base; $('thIrpf').textContent = l.irpf;
+    $('lIrpf').textContent = l.irpfK; $('lIvaTitle').textContent = l.ivaTitle; $('lIvaPagar').textContent = l.ivaK;
+    var rows = state.rows.filter(function (r) { return state.year === 'all' || String(r.fecha || '').slice(0, 4) === state.year; });
+    var ing = rows.filter(function (r) { return r.tipo === 'ingreso'; }), gas = rows.filter(function (r) { return r.tipo === 'gasto'; });
+    if (!state.rows.length) { $('dashEmpty').hidden = false; $('dashBody').hidden = true; $('dashSub').textContent = ''; return; }
+    $('dashEmpty').hidden = true; $('dashBody').hidden = false;
+    var sum = function (arr, k) { return arr.reduce(function (a, r) { return a + n(r[k]); }, 0); };
+    var ingBase = sum(ing, 'base'), ingIva = sum(ing, 'iva'), ingIrpf = sum(ing, 'irpf'), ingTotal = sum(ing, 'total');
+    var gasBase = sum(gas, 'base'), gasIva = sum(gas, 'iva'), gasTotal = sum(gas, 'total');
+    var dates = rows.map(function (r) { return r.fecha; }).filter(Boolean).sort();
+    var fmtD = function (d) { return d ? d.split('-').reverse().join('/') : ''; };
+    $('dashSub').textContent = ing.length + ' ingresos · ' + gas.length + ' gastos' + (dates.length ? ' · del ' + fmtD(dates[0]) + ' al ' + fmtD(dates[dates.length - 1]) : '');
+    $('printHead').textContent = 'Tablero de facturas · ' + $('dashSub').textContent + ' · ' + (state.country === 'AR' ? 'Argentina' : 'España') + ' · generado el ' + new Date().toLocaleDateString(l.locale);
+
+    $('kFactNeto').textContent = money(ingBase);
+    $('kFactSub').textContent = 'Bruto con IVA: ' + money(ingBase + ingIva) + ' · ' + ing.length + ' factura' + (ing.length === 1 ? '' : 's');
+    $('kGastos').textContent = money(gasBase);
+    $('kGastosSub').textContent = 'Con IVA: ' + money(gasTotal) + ' · ' + gas.length + ' factura' + (gas.length === 1 ? '' : 's');
+    var bal = ingBase - gasBase;
+    $('kBalance').textContent = money(bal); $('kBalance').className = 'v' + (bal < 0 ? ' neg' : '');
+    $('kBalanceSub').textContent = 'Ingresos − gastos, sin IVA' + (ingBase > 0 ? ' · margen ' + Math.round(bal / ingBase * 1000) / 10 + '%' : '');
+    var ivaRes = ingIva - gasIva;
+    $('kIva').textContent = money(ivaRes);
+    $('kIvaSub').textContent = l.rep + ' ' + money(ingIva) + ' · ' + l.sop + ' ' + money(gasIva) + ' · orientativo';
+    $('kIrpf').textContent = money(ingIrpf);
+    $('kIrpfSub').textContent = ingIrpf ? l.irpfSub : 'No aparecen retenciones en tus facturas';
+    $('kTicket').textContent = money(ing.length ? ingBase / ing.length : 0);
+    var cobr = ingTotal;
+    $('kTicketSub').textContent = 'Por factura emitida, sin IVA · cobrado total ' + money(cobr);
+
+    // IVA por período
+    var per = {};
+    rows.forEach(function (r) { var k = periodKey(r.fecha); per[k] = per[k] || { rep: 0, sop: 0 }; if (r.tipo === 'ingreso') per[k].rep += n(r.iva); else per[k].sop += n(r.iva); });
+    var t = $('ivaTable'); t.innerHTML = '';
+    var head = document.createElement('tr');
+    [state.country === 'AR' ? 'Mes' : 'Trimestre', l.rep, l.sop, l.res].forEach(function (h) { var th = document.createElement('th'); th.textContent = h; head.appendChild(th); });
+    t.appendChild(head);
+    var keys = Object.keys(per).sort(function (a, b) { return a === 'Sin fecha' ? 1 : b === 'Sin fecha' ? -1 : a.localeCompare(b); });
+    var tr0 = 0, ts0 = 0;
+    keys.forEach(function (k) {
+      var tr = document.createElement('tr'), d = per[k].rep - per[k].sop; tr0 += per[k].rep; ts0 += per[k].sop;
+      [periodLabel(k), money(per[k].rep), money(per[k].sop), money(d)].forEach(function (v, i) { var td = document.createElement('td'); td.textContent = v; if (i === 3) td.className = d > 0 ? 'pos' : 'negv'; tr.appendChild(td); });
+      t.appendChild(tr);
+    });
+    var trt = document.createElement('tr'); trt.className = 'tot';
+    ['Total', money(tr0), money(ts0), money(tr0 - ts0)].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; trt.appendChild(td); });
+    t.appendChild(trt);
+
+    // Top clientes / proveedores
+    function top(arr, el, cls) {
+      var agg = {};
+      arr.forEach(function (r) { var nm = counterparty(r) || 'Sin nombre'; var key = nm.toLowerCase(); agg[key] = agg[key] || { nm: nm, v: 0, c: 0 }; agg[key].v += n(r.base); agg[key].c++; });
+      var list = Object.keys(agg).map(function (k) { return agg[k]; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 6);
+      var box = $(el); box.innerHTML = '';
+      if (!list.length) { box.innerHTML = '<div class="note">Sin datos.</div>'; return; }
+      var max = list[0].v || 1, tot = arr.reduce(function (a, r) { return a + n(r.base); }, 0) || 1;
+      list.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'bar' + (cls ? ' ' + cls : '');
+        var tt = document.createElement('div'); tt.className = 't';
+        var a = document.createElement('span'); a.textContent = x.nm + ' (' + x.c + ')';
+        var b = document.createElement('span'); b.textContent = money(x.v) + ' · ' + Math.round(x.v / tot * 100) + '%';
+        tt.appendChild(a); tt.appendChild(b);
+        var tr = document.createElement('div'); tr.className = 'track';
+        var fl = document.createElement('div'); fl.className = 'fill'; fl.style.width = Math.max(2, x.v / max * 100) + '%';
+        tr.appendChild(fl); d.appendChild(tt); d.appendChild(tr); box.appendChild(d);
+      });
+    }
+    top(ing, 'topCli'); top(gas, 'topProv', 'g');
+
+    // Evolución mensual
+    var months = {};
+    rows.forEach(function (r) { if (!/^\d{4}-\d{2}/.test(r.fecha || '')) return; var k = r.fecha.slice(0, 7); months[k] = months[k] || { i: 0, g: 0 }; if (r.tipo === 'ingreso') months[k].i += n(r.base); else months[k].g += n(r.base); });
+    var mk = Object.keys(months).sort();
+    if (mk.length > 1) { // rellenar meses vacíos
+      var full = [], y = +mk[0].slice(0, 4), m = +mk[0].slice(5), end = mk[mk.length - 1];
+      while (true) { var k = y + '-' + String(m).padStart(2, '0'); full.push(k); if (k >= end || full.length > 120) break; m++; if (m > 12) { m = 1; y++; } }
+      mk = full;
+    }
+    var labels = mk.map(function (k) { return MES[+k.slice(5) - 1] + ' ' + k.slice(2, 4); });
+    var di = mk.map(function (k) { return months[k] ? Math.round(months[k].i * 100) / 100 : 0; });
+    var dg = mk.map(function (k) { return months[k] ? Math.round(months[k].g * 100) / 100 : 0; });
+    var db = mk.map(function (k, i) { return Math.round((di[i] - dg[i]) * 100) / 100; });
+    if (window.Chart) {
+      if (charts.m) charts.m.destroy();
+      charts.m = new Chart($('chMonthly'), {
+        type: 'bar',
+        data: { labels: labels, datasets: [
+          { type: 'line', label: 'Balance', data: db, borderColor: '#16202a', backgroundColor: '#16202a', borderWidth: 2, pointRadius: 3, tension: .3, cubicInterpolationMode: 'monotone', order: 0 },
+          { label: 'Ingresos', data: di, backgroundColor: '#5ee0c4', borderRadius: 5, order: 1 },
+          { label: 'Gastos', data: dg, backgroundColor: '#f28b6b', borderRadius: 5, order: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, animation: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.parsed.y); } } } },
+          scales: { y: { ticks: { callback: function (v) { return money(v, 0); } }, grid: { color: '#eef1f3' } }, x: { grid: { display: false } } } }
+      });
+    } else {
+      $('chMonthly').parentNode.innerHTML = '<div class="note">No se pudo cargar la librería de gráficos (revisá la conexión).</div>';
+    }
+  }
+
+  // ---------- Exportar ----------
+  function csv() {
+    var l = lab();
+    var cols = ['tipo', 'fecha', 'numero', 'emisor', 'emisorId', 'receptor', 'receptorId', 'concepto', 'base', 'ivaPct', 'iva', 'irpfPct', 'irpf', 'total', 'moneda', 'archivo'];
+    var head = ['Tipo', 'Fecha', 'Número', 'Emisor', l.id + ' emisor', 'Receptor', l.id + ' receptor', 'Concepto', l.base, 'IVA %', 'IVA', l.irpf + ' %', l.irpf, 'Total', 'Moneda', 'Archivo'];
+    var esc = function (v) { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = [head.join(';')];
+    state.rows.forEach(function (r) {
+      out.push(cols.map(function (c) { var v = r[c]; if (typeof v === 'number') v = String(Math.round(v * 100) / 100).replace('.', ','); return esc(v); }).join(';'));
+    });
+    var blob = new Blob(['\ufeff' + out.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'facturas.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // ---------- Inicio ----------
+  var restored = load();
+  $('country').value = state.country;
+  $('country').addEventListener('change', function () { state.country = $('country').value; save(); renderTable(); renderDash(); });
+  $('yearSel').addEventListener('change', function () { state.year = $('yearSel').value; renderDash(); });
+  setupZone('zoneIng', 'fileIng', 'ingreso');
+  setupZone('zoneGas', 'fileGas', 'gasto');
+  $('btnCsv').addEventListener('click', csv); $('btnCsv2').addEventListener('click', csv);
+  $('btnPrint').addEventListener('click', function () { window.print(); });
+  $('btnAddIng').addEventListener('click', function () { addManual('ingreso'); });
+  $('btnAddGas').addEventListener('click', function () { addManual('gasto'); });
+  $('btnClear').addEventListener('click', function () { if (confirm('¿Borrar todas las facturas cargadas de este navegador?')) { state.rows = []; save(); renderTable(); renderDash(); setStatus(''); } });
+  window.addEventListener('beforeprint', function () { if (charts.m) charts.m.resize(); });
+  window.addEventListener('afterprint', function () { if (charts.m) charts.m.resize(); });
+  renderTable(); renderDash();
+  if (restored) setStatus('Recuperamos ' + restored + ' factura' + (restored === 1 ? '' : 's') + ' de la última vez (guardadas solo en este navegador).');
+  window.__tablero = { state: state, handleFiles: handleFiles };
+})();
+</script>
+</body>
+</html>
