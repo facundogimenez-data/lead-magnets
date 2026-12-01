@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero de facturas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
-  --accent:#5ee0c4; --accent-d:#1fa58a; --accent-bg:#e9fbf6;
-  --ink:#16202a; --muted:#64707d; --line:#e4e8ec; --bg:#f6f8f9; --card:#fff;
-  --amber:#fff1cc; --amber-b:#f0b429; --red:#d6455d; --gasto:#f28b6b;
+  --accent:#4f46e5; --accent-d:#4338ca; --accent-bg:#eef0fd;
+  --ink:#1e3a5c; --muted:#52647a; --line:#e5e1d8; --bg:#ffffff; --card:#fff;
+  --amber:#fff1cc; --amber-b:#f0b429; --red:#d6455d; --gasto:#1e3a5c;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+body{font-family:"Manrope",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 40px}
 header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
 h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
 h1 span{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--accent);margin-right:10px;vertical-align:middle}
 .sub{color:var(--muted);margin:0}
-.privacy{display:flex;gap:10px;align-items:center;background:var(--accent-bg);border:1px solid #bdf1e4;color:#0d5c4c;padding:10px 14px;border-radius:10px;margin:18px 0 22px;font-size:14px}
+.privacy{display:flex;gap:10px;align-items:center;background:var(--accent-bg);border:1px solid #c7d2fe;color:#1e3a5c;padding:10px 14px;border-radius:10px;margin:18px 0 22px;font-size:14px}
 .privacy svg{flex:none}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 label.ctl{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
@@ -26,7 +27,7 @@ select,button,input{font:inherit}
 select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--ink)}
 .btn:hover{border-color:#c7cfd6}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#06372d;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#ffffff;font-weight:600}
 .btn.primary:hover{background:#4fd5b8}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--red)}
@@ -36,8 +37,8 @@ select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;backgroun
 .zone h3{margin:6px 0 4px;font-size:17px}
 .zone p{margin:0;color:var(--muted);font-size:14px}
 .zone .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px}
-.zone.ing .tag{background:var(--accent-bg);color:#0d6e5b}
-.zone.gas .tag{background:#fdece6;color:#a44a2e}
+.zone.ing .tag{background:var(--accent-bg);color:#4338ca}
+.zone.gas .tag{background:#eef1f5;color:#1e3a5c}
 .zone .count{margin-top:10px;font-size:13px;color:var(--ink)}
 #status{margin:12px 0 0;font-size:13px;color:var(--muted);min-height:18px}
 #status .err{color:var(--red)}
@@ -177,7 +178,7 @@ footer a{color:var(--muted)}
       <div class="card">
         <h3>Evolución mensual</h3>
         <div class="chartbox"><canvas id="chMonthly"></canvas></div>
-        <div class="legend"><span><i style="background:#5ee0c4"></i>Ingresos (neto)</span><span><i style="background:#f28b6b"></i>Gastos (neto)</span><span><i style="background:#16202a;height:3px;vertical-align:3px"></i>Balance</span></div>
+        <div class="legend"><span><i style="background:#4f46e5"></i>Ingresos (neto)</span><span><i style="background:#1e3a5c"></i>Gastos (neto)</span><span><i style="background:#1e3a5c;height:3px;vertical-align:3px"></i>Balance</span></div>
       </div>
       <div class="card">
         <h3 id="lIvaTitle">IVA por trimestre</h3>
@@ -843,7 +844,7 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
     });
     if (!rows.length) {
       var tr = document.createElement('tr'), td = document.createElement('td');
-      td.colSpan = 12; td.style.cssText = 'padding:22px;text-align:center;color:#64707d'; td.textContent = 'Sin facturas todavía.';
+      td.colSpan = 12; td.style.cssText = 'padding:22px;text-align:center;color:#52647a'; td.textContent = 'Sin facturas todavía.';
       tr.appendChild(td); tb.appendChild(tr);
     }
     var ci = state.rows.filter(function (r) { return r.tipo === 'ingreso'; }).length, cg = state.rows.length - ci;
@@ -974,9 +975,9 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
       charts.m = new Chart($('chMonthly'), {
         type: 'bar',
         data: { labels: labels, datasets: [
-          { type: 'line', label: 'Balance', data: db, borderColor: '#16202a', backgroundColor: '#16202a', borderWidth: 2, pointRadius: 3, tension: .3, cubicInterpolationMode: 'monotone', order: 0 },
-          { label: 'Ingresos', data: di, backgroundColor: '#5ee0c4', borderRadius: 5, order: 1 },
-          { label: 'Gastos', data: dg, backgroundColor: '#f28b6b', borderRadius: 5, order: 2 }] },
+          { type: 'line', label: 'Balance', data: db, borderColor: '#1e3a5c', backgroundColor: '#1e3a5c', borderWidth: 2, pointRadius: 3, tension: .3, cubicInterpolationMode: 'monotone', order: 0 },
+          { label: 'Ingresos', data: di, backgroundColor: '#4f46e5', borderRadius: 5, order: 1 },
+          { label: 'Gastos', data: dg, backgroundColor: '#1e3a5c', borderRadius: 5, order: 2 }] },
         options: { responsive: true, maintainAspectRatio: false, animation: false,
           plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + money(c.parsed.y); } } } },
           scales: { y: { ticks: { callback: function (v) { return money(v, 0); } }, grid: { color: '#eef1f3' } }, x: { grid: { display: false } } } }
