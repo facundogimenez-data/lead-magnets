@@ -94,6 +94,31 @@ table.ed .del:hover{color:var(--red)}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer a{color:var(--muted)}
 .print-only{display:none}
+.ar-only{display:none} body.ar .ar-only{display:table-cell} body.ar table.ed{min-width:1600px}
+.pill.est{background:#fff1cc;color:#8a5a00;border:1px solid #f5d27a}
+.pill.ok{background:var(--accent-bg);color:#4338ca}
+.card h3 .pill{margin-left:6px;vertical-align:2px}
+.regbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.regbar .det{font-size:13.5px;color:var(--muted)}
+.regbar strong{color:var(--ink)}
+.progress{height:12px;background:#eef1f3;border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.progress div{height:12px;background:var(--accent);border-radius:6px}
+.progress.warn div{background:#f0b429}
+.progress.over div{background:var(--red)}
+.big{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.row2{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px solid #f0f2f4}
+.row2:last-child{border-bottom:none}
+.row2 b{font-weight:700}
+table.mini tr.cur td{background:var(--accent-bg);font-weight:700}
+.legend-box{background:#fffaf0;border:1px solid #f5d27a;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5a4a1e;margin-top:10px}
+.legend-box.strong{font-size:13.5px;font-weight:600}
+.inl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.inl input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:90px;text-align:right}
+.pac{display:flex;gap:3px}
+.pac label{display:flex;flex-direction:column;font-size:10px;color:var(--muted)}
+.pac input{width:72px!important}
+.src{font-size:11.5px;color:var(--muted);margin-top:8px}
+.src a{color:var(--muted)}
 @media (max-width:820px){
   .zones,.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -174,13 +199,61 @@ footer a{color:var(--muted)}
       <div class="kpi"><div class="l">Ticket medio</div><div class="v" id="kTicket"></div><div class="s" id="kTicketSub"></div></div>
     </div>
 
+    <div id="arPanel" hidden>
+      <div class="card regbar">
+        <div class="det" id="regDet"></div>
+        <label class="ctl no-print">Tu régimen
+          <select id="regSel"><option value="auto">Usar el detectado</option><option value="mono">Monotributo</option><option value="ri">Responsable Inscripto</option></select>
+        </label>
+      </div>
+      <div class="grid2b">
+        <div class="card" id="monoCard">
+          <h3>Monotributo: tu categoría <span class="pill ok">Según tus facturas</span></h3>
+          <div class="inl no-print"><label class="ctl">Actividad
+            <select id="monoAct"><option value="s">Servicios</option><option value="b">Venta de bienes</option></select></label></div>
+          <div id="monoBody"></div>
+          <table class="mini" id="monoTable" style="margin-top:10px"></table>
+          <div class="src" id="monoSrc"></div>
+        </div>
+        <div class="card" id="riCard">
+          <h3>IVA por mes <span class="pill ok">Según tus facturas</span></h3>
+          <table class="mini" id="riTable"></table>
+          <div class="note" id="riNote"></div>
+        </div>
+        <div class="card">
+          <h3>Percepciones y retenciones <span class="pill ok">Según tus facturas</span></h3>
+          <div class="note" style="margin:0 0 8px">Pagos a cuenta que podés computar: percepciones que te cobraron en tus compras y retenciones que te hicieron tus clientes.</div>
+          <div id="pacBody"></div>
+        </div>
+      </div>
+      <div class="grid2b">
+        <div class="card">
+          <h3>Ingresos Brutos <span class="pill est">Estimado</span></h3>
+          <div class="inl no-print">
+            <label class="ctl">Jurisdicción <select id="iibbProv"></select></label>
+            <label class="ctl">Alícuota % <input id="iibbAli" inputmode="decimal"></label>
+          </div>
+          <div class="note" id="iibbAliNote" style="margin:0 0 8px"></div>
+          <div id="iibbMono" class="legend-box" hidden>Como monotributista, en muchas provincias pagás Ingresos Brutos dentro del régimen simplificado unificado con el monotributo (una sola cuota). En ese caso esta estimación no aplica.</div>
+          <table class="mini" id="iibbTable"></table>
+          <div class="legend-box">Estimado. Ingresos Brutos depende de la provincia, la actividad y el régimen (local o Convenio Multilateral). Confirmalo con tu contador.</div>
+        </div>
+        <div class="card" id="ganCard">
+          <h3>Ganancias del período <span class="pill est">Estimado</span></h3>
+          <div id="ganBody"></div>
+          <div class="legend-box strong">Estimación muy aproximada: no incluye deducciones personales, cargas de familia, amortizaciones ni otros ingresos. No sirve para presentar la declaración jurada.</div>
+          <div class="src" id="ganSrc"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <h3>Evolución mensual</h3>
         <div class="chartbox"><canvas id="chMonthly"></canvas></div>
         <div class="legend"><span><i style="background:#4f46e5"></i>Ingresos (neto)</span><span><i style="background:#1e3a5c"></i>Gastos (neto)</span><span><i style="background:#1e3a5c;height:3px;vertical-align:3px"></i>Balance</span></div>
       </div>
-      <div class="card">
+      <div class="card" id="ivaCard">
         <h3 id="lIvaTitle">IVA por trimestre</h3>
         <table class="mini" id="ivaTable"></table>
         <div class="note">Orientativo: confirmalo con tu gestor/contador. No incluye prorratas, percepciones, saldos a favor anteriores ni otros impuestos.</div>
@@ -215,6 +288,8 @@ footer a{color:var(--muted)}
         <th style="width:90px">IVA</th>
         <th style="width:84px" id="thIrpf">IRPF</th>
         <th style="width:100px">Total</th>
+        <th style="width:50px" class="ar-only">Letra</th>
+        <th style="width:240px" class="ar-only">Percep. / retenc. sufridas</th>
         <th style="width:34px"></th>
       </tr></thead>
       <tbody id="edBody"></tbody>
@@ -432,6 +507,7 @@ var FacturaParser = (function () {
       if (!m) continue;
       if (/condici|responsable|exento|incluid|incl\.|cuit|monotribut|consumidor|inscript|r[eé]gimen|reverse|inversi[oó]n del sujeto/.test(f) && !/\d+([.,]\d+)?\s*%/.test(f)) continue;
       if (/base\s+imponible|neto\s+gravado|subtotal/.test(f) && !/cuota/.test(f)) continue;
+      if (/percep|(^|[^a-z])perc\.|retenc|(^|[^a-z])ret\./.test(f)) continue;
       if (tTotal && i === tTotal.i) continue;
       var rest = L[i].slice(m.index + m[0].length);
       var am = amountsIn(rest);
@@ -460,7 +536,7 @@ var FacturaParser = (function () {
 
     var otros = 0;
     for (var o = 0; o < F.length; o++) {
-      if (/percepci|otros\s+tributos|impuestos?\s+internos|recargo\s+de\s+equivalencia/.test(F[o]) && !/total/.test(F[o].replace(/importe\s+otros\s+tributos/, ''))) {
+      if (/percepci|(^|[^a-z])perc\.|otros\s+tributos|impuestos?\s+internos|recargo\s+de\s+equivalencia/.test(F[o]) && !/total/.test(F[o].replace(/importe\s+otros\s+tributos/, ''))) {
         var a2 = amountsIn(L[o]); if (a2.length) otros += a2[a2.length - 1];
       }
     }
@@ -496,6 +572,9 @@ var FacturaParser = (function () {
     if (irpfRate != null) irpfRate = Math.abs(irpfRate);
 
     // ---------- Conciliación ----------
+    var retX = 0; // retenciones de IIBB / IVA (Argentina) que restan del total
+    F.forEach(function (f, i) { if (/retenc|(^|[^a-z])ret\./.test(f) && /iibb|ingresos\s+brutos|(^|[^a-z])iva([^a-z]|$)/.test(f) && !/irpf|total/.test(f)) { var a = amountsIn(L[i]); if (a.length) retX += Math.abs(a[a.length - 1]); } });
+    otros -= retX;
     if (base == null && total == null) { low.base = low.total = low.iva = true; }
     if (total == null && base != null) { total = round2(base + (iva || 0) - (irpf || 0) + otros); low.total = true; }
     if (base == null && total != null) { base = round2(total - (iva || 0) + (irpf || 0) - otros); low.base = true; }
@@ -658,6 +737,31 @@ var FacturaParser = (function () {
     var eur = (all.match(/€|\bEUR\b/g) || []).length, usd = (all.match(/US\$|\bUSD\b|U\$S/g) || []).length, ars = (all.match(/\$|\bARS\b|pesos/gi) || []).length - usd;
     r.moneda = eur >= Math.max(usd, ars) && eur > 0 ? 'EUR' : (usd > ars ? 'USD' : (ars > 0 ? 'ARS' : (opts.country === 'AR' ? 'ARS' : 'EUR')));
 
+    // ---------- Argentina: letra, punto de venta, CAE, pagos a cuenta ----------
+    r.letra = ''; r.pv = ''; r.cae = '';
+    r.percIva = 0; r.percIibb = 0; r.percGan = 0; r.percOtros = 0; r.retIva = 0; r.retIibb = 0; r.retGan = 0; r.retOtros = 0;
+    var head = F.slice(0, 25).join('\n');
+    var cod = /c[oó]d(?:igo)?\.?\s*(?:n[º°o]\.?\s*)?:?\s*0*(1|6|11|51)(?!\d)/.exec(head);
+    if (cod) r.letra = { '1': 'A', '6': 'B', '11': 'C', '51': 'M' }[cod[1]];
+    if (!r.letra) { var lm = /factura\s*(?:tipo\s*)?(?:"|')?([abcm])(?![a-z0-9])/.exec(head) || /(?:^|\n)\s*([abcm])\s*(?:\n|$|\s{2,})/.exec(head); if (lm) r.letra = lm[1].toUpperCase(); }
+    var pvm = /punto\s+de\s+venta\s*:?\s*(\d{1,5})/.exec(head) || /(?:^|[^\d-])(\d{4,5})\s?-\s?\d{8}(?![\d-])/.exec(head);
+    if (pvm) r.pv = pvm[1].padStart(5, '0'); else if (/^\d{5}-/.test(r.numero)) r.pv = r.numero.slice(0, 5);
+    F.forEach(function (f, i) { var c = /c\.?\s?a\.?\s?e\.?\s*(?:n[º°o]\.?)?\s*:?\s*(\d{14})/.exec(f); if (c && !r.cae) r.cae = c[1]; });
+    if (r.letra === 'B' && r.iva > 0 && r.base != null && r.total != null && Math.abs(r.base - r.total) < 0.02) {
+      // Factura B con "IVA contenido" (Ley 27.743): el subtotal ya incluye IVA
+      r.base = round2(r.total - r.iva); delete low.base; delete low.iva; delete low.total;
+      r.ivaPct = snapRate(r.iva / r.base * 100, KNOWN_IVA);
+    }
+    for (var pq = 0; pq < F.length; pq++) {
+      var fp = F[pq];
+      var isPerc = /percep|(^|[^a-z])perc\./.test(fp), isRet = /retenc|(^|[^a-z])ret\./.test(fp);
+      if (!isPerc && !isRet) continue;
+      if (/irpf/.test(fp) || /total|regimen|agente|sujeto\s+a/.test(fp) && !/\d+[.,]\d{2}/.test(fp)) continue;
+      var ap = amountsIn(L[pq]); if (!ap.length) continue;
+      var vv = Math.abs(ap[ap.length - 1]); if (!vv) continue;
+      var tax = /ganancia/.test(fp) ? 'Gan' : /iibb|ii\.\s?bb|ingresos\s+brutos|ing\.?\s*brutos|arba|agip|(^|[^a-z])dgr/.test(fp) ? 'Iibb' : /(^|[^a-z])i\.?v\.?a\.?([^a-z]|$)/.test(fp) ? 'Iva' : 'Otros';
+      r[(isPerc ? 'perc' : 'ret') + tax] = round2(r[(isPerc ? 'perc' : 'ret') + tax] + vv);
+    }
     r.low = low;
     return r;
   }
@@ -672,7 +776,7 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
 (function () {
   'use strict';
   var STORE = 'tablero-facturas-v1';
-  var state = { rows: [], country: 'ES', year: 'all' };
+  var state = { rows: [], country: 'ES', year: 'all', regimen: 'auto', monoAct: 's', iibbProv: 'CABA', iibbAli: null };
   var charts = {};
   var $ = function (id) { return document.getElementById(id); };
 
@@ -692,11 +796,11 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
   function n(v) { return typeof v === 'number' && !isNaN(v) ? v : 0; }
 
   // ---------- Persistencia ----------
-  function save() { try { localStorage.setItem(STORE, JSON.stringify({ rows: state.rows, country: state.country })); } catch (e) {} }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify({ rows: state.rows, country: state.country, regimen: state.regimen, monoAct: state.monoAct, iibbProv: state.iibbProv, iibbAli: state.iibbAli })); } catch (e) {} }
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(STORE) || 'null');
-      if (d && d.rows) { state.rows = d.rows; state.country = d.country || 'ES'; return d.rows.length; }
+      if (d && d.rows) { state.rows = d.rows; state.country = d.country || 'ES'; ['regimen', 'monoAct', 'iibbProv', 'iibbAli'].forEach(function (k) { if (d[k] != null) state[k] = d[k]; }); return d.rows.length; }
     } catch (e) {}
     return 0;
   }
@@ -835,6 +939,15 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
       cell(inp('irpf', { num: true }));
       var chk = document.createElement('div'); chk.className = 'chk';
       cell(inp('total', { num: true }), chk);
+      var tdL = cell(inp('letra')); tdL.className = 'ar-only';
+      var pac = document.createElement('div'); pac.className = 'pac';
+      var pre = r.tipo === 'ingreso' ? 'ret' : 'perc';
+      [['Iva', 'IVA'], ['Iibb', 'IIBB'], ['Gan', 'Ganancias']].forEach(function (t) {
+        var lb = document.createElement('label'); lb.textContent = t[1];
+        var ii = inp(pre + t[0], { num: true }); lb.appendChild(ii); pac.appendChild(lb);
+      });
+      var tdP = cell(pac); tdP.className = 'ar-only';
+      tdP.title = r.tipo === 'ingreso' ? 'Retenciones que te hizo el cliente' : 'Percepciones que te cobró el proveedor';
       function updChk() { chk.textContent = checkRow(r); }
       updChk();
       var del = document.createElement('button'); del.className = 'del'; del.title = 'Quitar fila'; del.textContent = '×';
@@ -844,7 +957,7 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
     });
     if (!rows.length) {
       var tr = document.createElement('tr'), td = document.createElement('td');
-      td.colSpan = 12; td.style.cssText = 'padding:22px;text-align:center;color:#52647a'; td.textContent = 'Sin facturas todavía.';
+      td.colSpan = 14; td.style.cssText = 'padding:22px;text-align:center;color:#52647a'; td.textContent = 'Sin facturas todavía.';
       tr.appendChild(td); tb.appendChild(tr);
     }
     var ci = state.rows.filter(function (r) { return r.tipo === 'ingreso'; }).length, cg = state.rows.length - ci;
@@ -888,6 +1001,7 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
   function renderDash() {
     renderYears();
     var l = lab();
+    document.body.classList.toggle('ar', state.country === 'AR');
     $('thId').textContent = l.id; $('thBase').textContent = l.base; $('thIrpf').textContent = l.irpf;
     $('lIrpf').textContent = l.irpfK; $('lIvaTitle').textContent = l.ivaTitle; $('lIvaPagar').textContent = l.ivaK;
     var rows = state.rows.filter(function (r) { return state.year === 'all' || String(r.fecha || '').slice(0, 4) === state.year; });
@@ -956,6 +1070,8 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
       });
     }
     top(ing, 'topCli'); top(gas, 'topProv', 'g');
+    $('arPanel').hidden = state.country !== 'AR'; $('ivaCard').hidden = state.country === 'AR';
+    if (state.country === 'AR') renderAR(rows, ing, gas);
 
     // Evolución mensual
     var months = {};
@@ -987,11 +1103,182 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
     }
   }
 
+
+  // ==================== ARGENTINA ====================
+  // Valores oficiales. Si ARCA los actualiza, editá estos objetos.
+  var MONO = {
+    vigenteDesde: '1/8/2026',
+    fuente: 'https://www.arca.gob.ar/monotributo/categorias.asp',
+    // [categoría, tope ingresos brutos anuales, cuota total servicios, cuota total venta de bienes]
+    cats: [
+      ['A', 12009410.45, 49527.18, 49527.18], ['B', 17595182.74, 56379.08, 56379.08], ['C', 24670494.31, 66020.12, 64530.58],
+      ['D', 30628651.43, 84612.93, 82564.81], ['E', 36028231.33, 119811.45, 108267.51], ['F', 45151659.41, 150784.21, 129930.65],
+      ['G', 53995798.87, 230312.94, 158815.05], ['H', 81924660.37, 522706.68, 317895.01], ['I', 91699761.90, 963747.86, 474992.78],
+      ['J', 105012519.20, 1167299.76, 580793.69], ['K', 126610838.75, 1614446.04, 702103.24]]
+  };
+  var GAN = {
+    periodo: '2026 (liquidación anual)',
+    fuente: 'https://www.arca.gob.ar/gananciasYBienes/ganancias/personas-humanas-sucesiones-indivisas/declaracion-jurada/documentos/Tabla-Art-94-LIG-liquidacion-anual-y-final-2026.pdf',
+    // [desde, fijo, % sobre el excedente]
+    escala: [[0, 0, 5], [2336953.69, 116847.68, 9], [4673907.36, 327173.52, 12], [7010861.05, 607607.96, 15], [10516291.59, 1133422.54, 19],
+      [21032583.18, 3131517.94, 23], [31548874.77, 5550265.01, 27], [47323312.16, 9809363.10, 31], [70984968.25, 17144476.49, 35]]
+  };
+  // Alícuota general por defecto. Solo CABA está tomada de fuente oficial (AGIP, Ley Tarifaria 2026, art. 11: 3% hasta $2.154,3 M anuales).
+  // El resto usa 3,5% como valor genérico: editalo según tu actividad.
+  var IIBB_DEF = 3.5;
+  var PROVS = [['BA', 'Buenos Aires'], ['CABA', 'Ciudad de Buenos Aires', 3, 'https://www.agip.gob.ar/novedades/70'], ['CAT', 'Catamarca'], ['CHA', 'Chaco'], ['CHU', 'Chubut'],
+    ['CBA', 'Córdoba'], ['COR', 'Corrientes'], ['ER', 'Entre Ríos'], ['FOR', 'Formosa'], ['JUJ', 'Jujuy'], ['LP', 'La Pampa'], ['LR', 'La Rioja'],
+    ['MZA', 'Mendoza'], ['MIS', 'Misiones'], ['NQN', 'Neuquén'], ['RN', 'Río Negro'], ['SAL', 'Salta'], ['SJ', 'San Juan'], ['SL', 'San Luis'],
+    ['SC', 'Santa Cruz'], ['SF', 'Santa Fe'], ['SE', 'Santiago del Estero'], ['TDF', 'Tierra del Fuego'], ['TUC', 'Tucumán']];
+  function provInfo(c) { return PROVS.filter(function (p) { return p[0] === c; })[0] || PROVS[1]; }
+  function fmtPct(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
+  function el(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+  function tableRows(t, head, rows, totRow) {
+    t.innerHTML = ''; var h = el('tr'); head.forEach(function (x) { h.appendChild(el('th', x)); }); t.appendChild(h);
+    rows.concat(totRow ? [totRow] : []).forEach(function (r, idx) {
+      var tr = el('tr'); if (totRow && idx === rows.length) tr.className = 'tot'; if (r.cls) tr.className = r.cls;
+      (r.c || r).forEach(function (v) { tr.appendChild(el('td', v)); }); t.appendChild(tr);
+    });
+  }
+  function detectRegimen() {
+    var c = { A: 0, B: 0, C: 0, M: 0 };
+    state.rows.forEach(function (r) { if (r.tipo === 'ingreso' && c[r.letra] != null) c[r.letra]++; });
+    var ab = c.A + c.B + c.M;
+    if (!ab && !c.C) return { reg: null, txt: 'No encontramos la letra (A, B o C) en las facturas que emitiste.' };
+    if (c.C >= ab) return { reg: 'mono', txt: 'Detectamos ' + c.C + ' factura' + (c.C === 1 ? '' : 's') + ' C emitida' + (c.C === 1 ? '' : 's') + ': sos <strong>monotributista</strong>.' };
+    return { reg: 'ri', txt: 'Detectamos ' + ab + ' factura' + (ab === 1 ? '' : 's') + ' A/B emitida' + (ab === 1 ? '' : 's') + ': sos <strong>responsable inscripto</strong>.' };
+  }
+  function pacOf(r) { var p = r.tipo === 'ingreso' ? 'ret' : 'perc'; return { iva: n(r[p + 'Iva']), iibb: n(r[p + 'Iibb']), gan: n(r[p + 'Gan']), otros: n(r[p + 'Otros']) }; }
+  function monthOf(r) { return /^\d{4}-\d{2}/.test(r.fecha || '') ? r.fecha.slice(0, 7) : 'Sin fecha'; }
+  function sortK(a, b) { return a === 'Sin fecha' ? 1 : b === 'Sin fecha' ? -1 : a.localeCompare(b); }
+
+  function renderAR(rows, ing, gas) {
+    var det = detectRegimen();
+    var reg = state.regimen === 'auto' ? (det.reg || 'mono') : state.regimen;
+    $('regSel').value = state.regimen;
+    $('regDet').innerHTML = det.txt + (state.regimen !== 'auto' ? ' Elegiste: <strong>' + (reg === 'mono' ? 'Monotributo' : 'Responsable Inscripto') + '</strong>.' : (det.reg ? '' : ' Tomamos Monotributo; cambialo si no corresponde.'));
+    $('monoCard').hidden = reg !== 'mono'; $('riCard').hidden = reg !== 'ri'; $('ganCard').hidden = reg !== 'ri';
+    $('iibbMono').hidden = reg !== 'mono';
+
+    // ---- Pagos a cuenta ----
+    var P = { iva: 0, iibb: 0, gan: 0, otros: 0 }, practicadas = 0;
+    rows.forEach(function (r) { var p = pacOf(r); for (var k in P) P[k] += p[k];
+      var q = r.tipo === 'ingreso' ? 'perc' : 'ret'; practicadas += n(r[q + 'Iva']) + n(r[q + 'Iibb']) + n(r[q + 'Gan']) + n(r[q + 'Otros']); });
+    var pb = $('pacBody'); pb.innerHTML = '';
+    [['IVA', P.iva], ['Ingresos Brutos', P.iibb], ['Ganancias', P.gan], ['Otros', P.otros]].forEach(function (x) {
+      var d = el('div', null, 'row2'); d.appendChild(el('span', x[0])); d.appendChild(el('b', money(x[1]))); pb.appendChild(d); });
+    var ptot = P.iva + P.iibb + P.gan + P.otros;
+    var dt = el('div', null, 'row2'); dt.appendChild(el('span', 'Total')); dt.appendChild(el('b', money(ptot))); pb.appendChild(dt);
+    if (practicadas) pb.appendChild(el('div', 'Además hay ' + money(practicadas) + ' en percepciones o retenciones que vos cobraste o hiciste como agente: no son pagos a cuenta tuyos, se depositan.', 'note'));
+    $('lIrpf').textContent = 'Pagos a cuenta'; $('kIrpf').textContent = money(ptot);
+    $('kIrpfSub').textContent = 'IVA ' + money(P.iva, 0) + ' · IIBB ' + money(P.iibb, 0) + ' · Ganancias ' + money(P.gan, 0);
+
+    // ---- Monotributo ----
+    if (reg === 'mono') {
+      var dated = state.rows.filter(function (r) { return r.tipo === 'ingreso' && /^\d{4}-\d{2}-\d{2}/.test(r.fecha || ''); });
+      var end = dated.map(function (r) { return r.fecha; }).sort().pop();
+      var mb = $('monoBody'); mb.innerHTML = '';
+      var act = state.monoAct; $('monoAct').value = act;
+      if (!end) { mb.appendChild(el('div', 'Cargá facturas emitidas con fecha para calcular tu categoría.', 'note')); $('monoTable').innerHTML = ''; }
+      else {
+        var e = new Date(end + 'T00:00:00'), st = new Date(e.getFullYear(), e.getMonth() - 11, 1);
+        var startIso = st.getFullYear() + '-' + String(st.getMonth() + 1).padStart(2, '0') + '-01';
+        var f12 = dated.filter(function (r) { return r.fecha >= startIso && r.fecha <= end; }).reduce(function (a, r) { return a + (n(r.total) || n(r.base)); }, 0);
+        var ci = -1; for (var i = 0; i < MONO.cats.length; i++) if (f12 <= MONO.cats[i][1]) { ci = i; break; }
+        var fmtD = function (d) { return d.split('-').reverse().join('/'); };
+        mb.appendChild(el('div', 'Facturación de los últimos 12 meses (' + fmtD(startIso) + ' al ' + fmtD(end) + ')', 'note'));
+        mb.firstChild.style.marginTop = '0';
+        mb.appendChild(el('div', money(f12), 'big'));
+        if (ci < 0) {
+          var pr = el('div', null, 'progress over'); pr.appendChild(el('div')).style.width = '100%'; mb.appendChild(pr);
+          mb.appendChild(el('div', 'Superás el tope de la categoría K (' + money(MONO.cats[10][1], 0) + '). Con esta facturación quedarías fuera del monotributo: hablalo con tu contador.', 'legend-box strong'));
+          $('kIva').textContent = 'Excede K';
+        } else {
+          var c = MONO.cats[ci], pct = f12 / c[1] * 100;
+          var pr2 = el('div', null, 'progress' + (pct > 85 ? ' warn' : '')); pr2.appendChild(el('div')).style.width = Math.min(100, pct) + '%'; mb.appendChild(pr2);
+          [['Categoría según tu facturación', c[0]], ['Tope de la categoría ' + c[0], money(c[1], 0)], ['Margen hasta el tope', money(c[1] - f12, 0) + ' (' + Math.round(100 - pct) + '%)'],
+           [ci + 1 < MONO.cats.length ? 'Siguiente: categoría ' + MONO.cats[ci + 1][0] + ', tope' : 'Es la última categoría', ci + 1 < MONO.cats.length ? money(MONO.cats[ci + 1][1], 0) : ''],
+           ['Cuota mensual categoría ' + c[0] + ' (' + (act === 's' ? 'servicios' : 'bienes') + ')', money(act === 's' ? c[2] : c[3])]].forEach(function (x) {
+            var d = el('div', null, 'row2'); d.appendChild(el('span', x[0])); d.appendChild(el('b', x[1])); mb.appendChild(d); });
+          mb.appendChild(el('div', 'La cuota incluye impuesto integrado, jubilación (SIPA) y obra social del titular. La categoría también depende de superficie, energía y alquileres: acá solo miramos ingresos.', 'note'));
+          $('kIva').textContent = 'Categoría ' + c[0];
+        }
+        $('lIvaPagar').textContent = 'Monotributo';
+        $('kIvaSub').textContent = 'Últimos 12 meses: ' + money(f12, 0);
+        tableRows($('monoTable'), ['Cat.', 'Tope anual', 'Cuota ' + (act === 's' ? 'servicios' : 'bienes')], MONO.cats.map(function (c, i) {
+          return { c: [c[0], money(c[1], 0), money(act === 's' ? c[2] : c[3])], cls: i === ci ? 'cur' : '' }; }));
+      }
+      var ms = $('monoSrc'); ms.innerHTML = '';
+      ms.appendChild(document.createTextNode('Valores vigentes desde ' + MONO.vigenteDesde + ' según ARCA. Se actualizan dos veces por año. '));
+      var a1 = el('a', 'Fuente'); a1.href = MONO.fuente; a1.target = '_blank'; a1.rel = 'noopener'; ms.appendChild(a1);
+    }
+
+    // ---- IVA responsable inscripto ----
+    if (reg === 'ri') {
+      var per = {}, rates = {};
+      rows.forEach(function (r) {
+        var k = monthOf(r); per[k] = per[k] || { d: 0, c: 0, p: 0 };
+        if (r.tipo === 'ingreso') per[k].d += n(r.iva);
+        else if (r.letra !== 'B' && r.letra !== 'C') per[k].c += n(r.iva);
+        per[k].p += pacOf(r).iva;
+        if (n(r.ivaPct) > 0) rates[r.ivaPct] = 1; else if (r.ivaNota) rates['varias'] = 1;
+      });
+      var ks = Object.keys(per).sort(sortK), T = { d: 0, c: 0, p: 0 };
+      var trs = ks.map(function (k) { var x = per[k]; T.d += x.d; T.c += x.c; T.p += x.p;
+        return [periodLabel(k), money(x.d, 0), money(x.c, 0), money(x.d - x.c, 0), money(x.p, 0), money(x.d - x.c - x.p, 0)]; });
+      tableRows($('riTable'), ['Mes', 'Débito', 'Crédito', 'Saldo técnico', 'Perc./ret. IVA', 'Saldo estimado'], trs,
+        ['Total', money(T.d, 0), money(T.c, 0), money(T.d - T.c, 0), money(T.p, 0), money(T.d - T.c - T.p, 0)]);
+      var rl = Object.keys(rates).filter(function (x) { return x !== 'varias'; }).map(function (x) { return fmtPct(+x) + '%'; });
+      $('riNote').textContent = 'Débito: IVA de tus facturas emitidas. Crédito: IVA de facturas A recibidas (las B y C no dan crédito). Alícuotas encontradas: ' + (rl.join(' · ') || '—') + (rates.varias ? ' y facturas con varias alícuotas' : '') + '. Saldo negativo = saldo a favor. No incluye saldos de meses anteriores.';
+      $('lIvaPagar').textContent = 'IVA a pagar';
+      $('kIva').textContent = money(T.d - T.c - T.p);
+      $('kIvaSub').textContent = 'Débito − crédito − percepciones/retenciones de IVA';
+    }
+
+    // ---- Ingresos Brutos ----
+    var ps = $('iibbProv');
+    if (!ps.options.length) PROVS.forEach(function (p) { var o = el('option', p[1]); o.value = p[0]; ps.appendChild(o); });
+    ps.value = state.iibbProv; var pi = provInfo(state.iibbProv);
+    var ali = state.iibbAli != null ? state.iibbAli : (pi[2] || IIBB_DEF);
+    if (document.activeElement !== $('iibbAli')) $('iibbAli').value = fmtPct(ali);
+    var an = $('iibbAliNote'); an.innerHTML = '';
+    if (state.iibbAli != null) an.textContent = 'Usás la alícuota que cargaste (' + fmtPct(ali) + '%).';
+    else if (pi[2]) { an.appendChild(document.createTextNode('Alícuota general de ' + pi[1] + ' para servicios y comercio con ingresos chicos: ' + fmtPct(pi[2]) + '% (Ley Tarifaria 2026). ')); var a2 = el('a', 'Fuente'); a2.href = pi[3]; a2.target = '_blank'; a2.rel = 'noopener'; an.appendChild(a2); }
+    else an.textContent = 'No tenemos la alícuota oficial de ' + pi[1] + ': usamos ' + fmtPct(IIBB_DEF) + '% como referencia. Cambiala por la de tu actividad.';
+    var ib = {};
+    rows.forEach(function (r) { var k = monthOf(r); ib[k] = ib[k] || { b: 0, p: 0 }; if (r.tipo === 'ingreso') ib[k].b += n(r.base); ib[k].p += pacOf(r).iibb; });
+    var ik = Object.keys(ib).sort(sortK), IT = { b: 0, i: 0, p: 0 };
+    var irows = ik.map(function (k) { var x = ib[k], imp = x.b * ali / 100; IT.b += x.b; IT.i += imp; IT.p += x.p;
+      return [periodLabel(k), money(x.b, 0), money(imp, 0), money(x.p, 0), money(imp - x.p, 0)]; });
+    tableRows($('iibbTable'), ['Mes', 'Base (neto)', 'Impuesto', 'Perc./ret.', 'A pagar'], irows,
+      ['Total', money(IT.b, 0), money(IT.i, 0), money(IT.p, 0), money(IT.i - IT.p, 0)]);
+
+    // ---- Ganancias (solo RI, personas humanas) ----
+    if (reg === 'ri') {
+      var inN = ing.reduce(function (a, r) { return a + n(r.base); }, 0);
+      var gaN = gas.reduce(function (a, r) { return a + (r.letra === 'B' || r.letra === 'C' ? n(r.total) : n(r.base)); }, 0);
+      var gn = Math.max(0, inN - gaN), tr0 = GAN.escala[0];
+      GAN.escala.forEach(function (t) { if (gn > t[0]) tr0 = t; });
+      var imp = tr0[1] + (gn - tr0[0]) * tr0[2] / 100;
+      var ms2 = {}; rows.forEach(function (r) { if (/^\d{4}-\d{2}/.test(r.fecha || '')) ms2[r.fecha.slice(0, 7)] = 1; });
+      var nm = Object.keys(ms2).length;
+      var gb = $('ganBody'); gb.innerHTML = '';
+      [['Ingresos netos', money(inN, 0)], ['Gastos', '− ' + money(gaN, 0)], ['Ganancia estimada', money(gn, 0)],
+       ['Impuesto según escala (tramo ' + tr0[2] + '%)', money(imp, 0)], ['Retenciones y percepciones de Ganancias', '− ' + money(P.gan, 0)],
+       ['Saldo estimado', money(imp - P.gan, 0)]].forEach(function (x, i) {
+        var d = el('div', null, 'row2'); d.appendChild(el('span', x[0])); d.appendChild(el(i === 5 ? 'b' : 'span', x[1])); gb.appendChild(d); });
+      gb.appendChild(el('div', 'Calculado sobre ' + nm + ' mes' + (nm === 1 ? '' : 'es') + ' con facturas' + (nm < 12 ? ', sin anualizar' : '') + '. Escala del art. 94 de la ley de Ganancias, período ' + GAN.periodo + '.', 'note'));
+      var gs = $('ganSrc'); gs.innerHTML = ''; var a3 = el('a', 'Escala oficial ARCA'); a3.href = GAN.fuente; a3.target = '_blank'; a3.rel = 'noopener'; gs.appendChild(a3);
+      gs.appendChild(document.createTextNode(' · Anticipos no incluidos.'));
+    }
+  }
+
   // ---------- Exportar ----------
   function csv() {
     var l = lab();
     var cols = ['tipo', 'fecha', 'numero', 'emisor', 'emisorId', 'receptor', 'receptorId', 'concepto', 'base', 'ivaPct', 'iva', 'irpfPct', 'irpf', 'total', 'moneda', 'archivo'];
     var head = ['Tipo', 'Fecha', 'Número', 'Emisor', l.id + ' emisor', 'Receptor', l.id + ' receptor', 'Concepto', l.base, 'IVA %', 'IVA', l.irpf + ' %', l.irpf, 'Total', 'Moneda', 'Archivo'];
+    if (state.country === 'AR') { cols = cols.concat(['letra', 'pv', 'cae', 'percIva', 'percIibb', 'percGan', 'retIva', 'retIibb', 'retGan']); head = head.concat(['Letra', 'Punto de venta', 'CAE', 'Perc. IVA', 'Perc. IIBB', 'Perc. Ganancias', 'Ret. IVA', 'Ret. IIBB', 'Ret. Ganancias']); }
     var esc = function (v) { v = v == null ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var out = [head.join(';')];
     state.rows.forEach(function (r) {
@@ -1006,6 +1293,10 @@ if (typeof module !== 'undefined') module.exports = FacturaParser;
   var restored = load();
   $('country').value = state.country;
   $('country').addEventListener('change', function () { state.country = $('country').value; save(); renderTable(); renderDash(); });
+  $('regSel').addEventListener('change', function () { state.regimen = $('regSel').value; save(); renderDash(); });
+  $('monoAct').addEventListener('change', function () { state.monoAct = $('monoAct').value; save(); renderDash(); });
+  $('iibbProv').addEventListener('change', function () { state.iibbProv = $('iibbProv').value; state.iibbAli = null; save(); renderDash(); });
+  $('iibbAli').addEventListener('input', function () { var v = FacturaParser.parseAmount($('iibbAli').value); state.iibbAli = v == null || isNaN(v) ? null : v; save(); scheduleDash(); });
   $('yearSel').addEventListener('change', function () { state.year = $('yearSel').value; renderDash(); });
   setupZone('zoneIng', 'fileIng', 'ingreso');
   setupZone('zoneGas', 'fileGas', 'gasto');
