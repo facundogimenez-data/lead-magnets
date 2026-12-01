@@ -1,0 +1,581 @@
+{
+  "name": "Buscador de clientes · plantilla (@facundogimenez.ia)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                3
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "f501b59f-e77b-4f0e-9c88-771444a33552",
+      "name": "Lunes y miércoles 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Estado",
+              "lookupValue": "Nuevo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4261db6-fbef-460b-a316-833483dadf42",
+      "name": "Leads nuevos (Sheet)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "id": "796c23d2-4bb8-4729-a06c-14381c80cf1c",
+      "name": "Máximo 10 por tanda",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b7ece05a-509b-49e4-bb10-0005f662777c",
+      "name": "Uno por uno",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.Web }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "32022265-59b1-478c-8d8b-6ff39c20e1c5",
+      "name": "Leer la web del negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Uno por uno').item.json;\nconst html = String($json.data || '');\nconst texto = html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 6000);\nreturn { json: { ...lead, texto_web: texto } };"
+      },
+      "id": "42e22501-8eb5-4644-92cf-6845fdf4bd13",
+      "name": "Limpiar texto de la web",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 900, messages: [{ role: 'user', content: 'Sos analista comercial. Mi servicio: ' + $('Config').first().json.servicio + '. Mi cliente ideal: ' + $('Config').first().json.cliente_ideal + '. Este es el negocio ' + $json.Nombre + ' y el texto de su web: ' + $json.texto_web + '. Respondé SOLO un JSON: {\"score\": 0-100, \"motivo\": \"una frase\", \"observacion\": \"un detalle concreto y verificable de su web que sirva para abrir la conversación\"}' }] }) }}",
+        "options": {}
+      },
+      "id": "74400984-a6c0-4fc6-9798-5386c7eee873",
+      "name": "Calificar (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Limpiar texto de la web').item.json;\nlet r = { score: 0, motivo: 'sin respuesta', observacion: '' };\ntry { r = JSON.parse(($json.content?.[0]?.text || '').match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\nreturn { json: { ...lead, ...r } };"
+      },
+      "id": "6411ea59-c287-458a-8c19-e0831ac7db90",
+      "name": "Leer calificación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "79659deb-c949-4c85-bba8-74bdf6495e44",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "76c8963e-8f15-4c2e-adc4-6c1763b560c0",
+      "name": "¿Encaja? (score ≥ 60)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 900, messages: [{ role: 'user', content: 'Escribí un primer correo en frío, corto (máximo 90 palabras), para ' + $json.Nombre + '. Usá esta observación real de su web: ' + $json.observacion + '. Lo firma: ' + $('Config').first().json.firma + '. Ofrecé: ' + $('Config').first().json.servicio + '. Tono cercano, sin plantilla, sin vender de más, una sola pregunta al final. Respondé SOLO un JSON: {\"asunto\": \"...\", \"cuerpo\": \"...\"}' }] }) }}",
+        "options": {}
+      },
+      "id": "e6dea59a-ebd9-429e-af70-333c0160f568",
+      "name": "Redactar correo (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lead = $('Leer calificación').item.json;\nlet c = { asunto: '', cuerpo: '' };\ntry { c = JSON.parse(($json.content?.[0]?.text || '').match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) {}\nconst problemas = [];\nif (!c.asunto || !c.cuerpo) problemas.push('vacío');\nif (c.cuerpo.split(/\\s+/).length > 120) problemas.push('largo');\nif (/\\{\\{|\\[nombre\\]/i.test(c.cuerpo)) problemas.push('plantilla sin rellenar');\nreturn { json: { ...lead, ...c, ok: problemas.length === 0, problemas: problemas.join(', ') } };"
+      },
+      "id": "40734c0f-e5fa-43fe-84b3-86b3a141de5a",
+      "name": "Revisar correo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.asunto }}",
+        "message": "={{ $json.cuerpo }}",
+        "options": {
+          "sendTo": "={{ $json.Email }}"
+        }
+      },
+      "id": "cff6f3d4-b837-4a63-9c2b-a24b0400b254",
+      "name": "Borrador en Gmail (no se envía)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ $('Revisar correo').item.json.Nombre }}",
+            "Estado": "Borrador listo",
+            "Score": "={{ $('Revisar correo').item.json.score }}",
+            "Motivo": "={{ $('Revisar correo').item.json.motivo }}"
+          },
+          "matchingColumns": [
+            "Nombre"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "9ea4879d-279b-441a-9a46-b66ae1a561bd",
+      "name": "Marcar 'Borrador listo'",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PEGÁ_AQUÍ_LA_URL_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ $json.Nombre }}",
+            "Estado": "Descartado",
+            "Score": "={{ $json.score }}",
+            "Motivo": "={{ $json.motivo }}"
+          },
+          "matchingColumns": [
+            "Nombre"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "9e56ddc0-f2f0-4617-aab4-39d65cd801b1",
+      "name": "Marcar 'Descartado'",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2220,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "servicio",
+              "type": "string",
+              "value": "EDITÁ: qué vendés, en una frase"
+            },
+            {
+              "id": "c2",
+              "name": "cliente_ideal",
+              "type": "string",
+              "value": "EDITÁ: rubro, tamaño y zona de tu cliente ideal"
+            },
+            {
+              "id": "c3",
+              "name": "firma",
+              "type": "string",
+              "value": "EDITÁ: tu nombre y tu empresa"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "468253e6-8bcd-469b-987d-e9e3c049ca7a",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "width": 900,
+        "height": 330,
+        "content": "## Buscador de clientes · plantilla de @facundogimenez.ia\n\nLunes y miércoles toma hasta 10 leads de tu Google Sheet, lee la web de cada uno, decide si encaja con tu cliente ideal y, si encaja, te deja un **borrador** en Gmail con algo concreto de ese negocio. **No envía nada:** cada correo lo leés y lo mandás vos.\n\n**Para usarlo:**\n1. Sheet con la pestaña `Leads` y columnas: Nombre · Web · Email · Estado · Score · Motivo. Los leads nuevos van con Estado = Nuevo.\n2. Credenciales: Google Sheets, Gmail y una *Header Auth* para Claude (nombre `x-api-key`, valor tu API key de Anthropic).\n3. Pegá la URL del Sheet en los tres nodos de Sheets y completá el nodo **Config**.\n4. Probalo a mano con 2-3 leads antes de activarlo."
+      },
+      "id": "714f1c77-0d96-47aa-9c67-3f89c538dd64",
+      "name": "Leeme",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "color": 3,
+        "width": 560,
+        "height": 200,
+        "content": "### Antes de mandar\nLeé cada borrador. Si la observación de la web es floja o inventada, corregila o descartá el lead. Respetá la normativa de tu país sobre correos comerciales (en España, B2B a direcciones genéricas de empresa) y sumá siempre una forma de darse de baja."
+      },
+      "id": "315b242b-afda-460f-841b-994b15bbfa6a",
+      "name": "Ojo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        760
+      ]
+    }
+  ],
+  "connections": {
+    "Lunes y miércoles 08:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leads nuevos (Sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leads nuevos (Sheet)": {
+      "main": [
+        [
+          {
+            "node": "Máximo 10 por tanda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Máximo 10 por tanda": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uno por uno": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Leer la web del negocio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer la web del negocio": {
+      "main": [
+        [
+          {
+            "node": "Limpiar texto de la web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar texto de la web": {
+      "main": [
+        [
+          {
+            "node": "Calificar (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calificar (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Leer calificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer calificación": {
+      "main": [
+        [
+          {
+            "node": "¿Encaja? (score ≥ 60)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Encaja? (score ≥ 60)": {
+      "main": [
+        [
+          {
+            "node": "Redactar correo (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar 'Descartado'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar correo (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Revisar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar correo": {
+      "main": [
+        [
+          {
+            "node": "Borrador en Gmail (no se envía)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrador en Gmail (no se envía)": {
+      "main": [
+        [
+          {
+            "node": "Marcar 'Borrador listo'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar 'Borrador listo'": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar 'Descartado'": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
